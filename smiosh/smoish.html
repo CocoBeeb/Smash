@@ -24,7 +24,7 @@
             <div class="stocks" id="stocks1"></div>
           </div>
           <div class="percent-val" id="percent1">0%</div>
-          <div class="hint-pill" id="p1-hint">WASD move · Space jump · F attack · G special</div>
+          <div class="hint-pill" id="p1-hint">WASD · Space jump · S drop through · one up special per airtime</div>
         </div>
       </div>
 
@@ -93,7 +93,10 @@
           <p id="online-members" aria-live="polite"></p>
           <p id="online-status" role="status" aria-live="polite"></p>
         </div>
-        <input id="character-search" type="search" placeholder="Search all fighters..." aria-label="Search fighters" />
+        <div id="character-tools">
+          <input id="character-search" type="search" placeholder="Search all fighters..." aria-label="Search fighters" />
+          <button id="random-character" type="button" aria-label="Choose a random fighter for the active cursor">Random Fighter</button>
+        </div>
         <div id="fighter-grid" aria-label="Fighter roster" tabindex="0"></div>
         <div class="select-players">
           <div class="select-player p1-player">
@@ -117,6 +120,10 @@
             </div>
             <p id="p2-selection-help">IJKL / arrows move · I aim up · Right Shift jump · O lock · P unlock</p>
             <button id="select-cpu-fighter" type="button" hidden>Choose CPU Fighter</button>
+            <div id="cpu-roster-control" hidden>
+              <div id="cpu-roster-list" aria-label="CPU opponents"></div>
+              <button id="add-cpu" type="button">+ Add CPU</button>
+            </div>
             <button id="lock-p2" type="button">Lock In (O)</button>
           </div>
         </div>
@@ -140,12 +147,13 @@
         <div class="select-heading">
           <p class="select-eyebrow">MATCH SETUP</p>
           <h2 id="stage-select-title">Choose Your Stage</h2>
-          <p>Pick one of 100 arenas. Use the arrow keys to browse; press Enter to battle.</p>
+          <p>Pick one of 100 arenas. Thicker dark platforms are solid. Use the arrow keys to browse; press Enter to battle.</p>
         </div>
         <p id="selected-stage-description" aria-live="polite"></p>
         <div id="stage-grid" aria-label="Stage selection" tabindex="0"></div>
         <div class="stage-select-actions">
           <button id="back-to-fighters" type="button">Back to Fighters</button>
+          <button id="random-stage" type="button">Random Stage</button>
           <button id="fight-now" type="button">Start Match (Enter)</button>
         </div>
       </section>

@@ -1,196 +1,419 @@
 
 const ARENA_W = 2000;
 const ARENA_H = 1100;
-const STAGE_THEMES = [
+const GROUND_THICKNESS = 34;
+const STAGE_SERIES = [
+  { id: 'starfall-circuit', name: 'Starfall Circuit', theme: 'stars', sky: ['#07152f', '#172554', '#312e81'], accent: '#a5b4fc', locations: ['Comet Junction', 'Aurora Runway', 'Northstar Spire', 'Meteor Relay', 'Orbit Overlook'] },
+  { id: 'tidepool-legends', name: 'Tidepool Legends', theme: 'ocean', sky: ['#082f49', '#155e75', '#164e63'], accent: '#67e8f9', locations: ['Moonlit Shoal', 'Coral Causeway', 'Kelpglass Basin', 'Abyss Lantern Pier', 'Whirlpool Shelf'] },
+  { id: 'mosswood-chronicles', name: 'Mosswood Chronicles', theme: 'forest', sky: ['#14352b', '#28604a', '#8eaa64'], accent: '#bef264', locations: ['Cloverlight Canopy', 'Oldroot Crossing', 'Fernwake Hollow', 'Bramble Crown', 'Mushroom Vale'] },
+  { id: 'clockwork-carnival', name: 'Clockwork Carnival', theme: 'gears', sky: ['#1f1720', '#57342b', '#b45309'], accent: '#fbbf24', locations: ['Copper Carousel', 'Pendulum Plaza', 'Tinkerwheel Yard', 'Brasswork Bridge', 'Clocktower Circuit'] },
+  { id: 'pantry-brawlers', name: 'Pantry Brawlers', theme: 'pantry', sky: ['#4c1d32', '#9a3412', '#f59e0b'], accent: '#fda4af', locations: ['Peppercorn Pier', 'Jamjar Junction', 'The Rolling Pin', 'Cocoa Crumble', 'Sugarstack Shelf'] },
+  { id: 'rhythm-rumble', name: 'Rhythm Rumble', theme: 'rhythm', sky: ['#312e81', '#7e22ce', '#be185d'], accent: '#f0abfc', locations: ['Beatdrop Boulevard', 'Bassline Bridge', 'Echo Chamber', 'Chorus Causeway', 'Starlight Soundcheck'] },
+  { id: 'enchanted-almanac', name: 'Enchanted Almanac', theme: 'arcane', sky: ['#312e81', '#4338ca', '#0f766e'], accent: '#c4b5fd', locations: ['Marginalia Maze', 'Inkfall Archive', 'The Turning Page', 'Glyphgarden', 'Spellbound Stacks'] },
+  { id: 'deepstone-delvers', name: 'Deepstone Delvers', theme: 'cavern', sky: ['#1c1917', '#44403c', '#78350f'], accent: '#fbbf24', locations: ['Basalt Steps', 'Glowcap Grotto', 'Quartz Quarry', 'The Sunken Shaft', 'Emberstone Vault'] },
+  { id: 'sunscorch-stories', name: 'Sunscorch Stories', theme: 'desert', sky: ['#7c2d12', '#c2410c', '#fbbf24'], accent: '#fde68a', locations: ['Glass Dune Rise', 'Sirocco Switchback', 'Mirage Basin', 'Saffron Mesa', 'Sunken Sundial'] },
+  { id: 'sidewalk-showdown', name: 'Sidewalk Showdown', theme: 'city', sky: ['#172554', '#334155', '#7c3aed'], accent: '#38bdf8', locations: ['Neon Crosswalk', 'Rooftop Transfer', 'Lantern Alley', 'Midnight Plaza', 'Skyline Steps'] },
+  { id: 'wild-neighbors', name: 'Wild Neighbors', theme: 'wild', sky: ['#14532d', '#365314', '#a16207'], accent: '#bef264', locations: ['Thicket Turn', 'Foxglove Ridge', 'Hollow Log Run', 'Wildflower Bluff', 'Creekside Clearing'] },
+  { id: 'wildspark-atlas', name: 'Wildspark Atlas', theme: 'storm', sky: ['#164e63', '#334155', '#4c1d95'], accent: '#67e8f9', locations: ['Thunderhead Shelf', 'Cindercloud Pass', 'Tideglass Reach', 'Mossbyte Rise', 'Rubblejack Crag'] },
+  { id: 'voxel-frontier', name: 'Voxel Frontier', theme: 'voxel', sky: ['#1e3a8a', '#0f766e', '#713f12'], accent: '#fbbf24', locations: ['Redstone Ridge', 'Mossblock Quarry', 'Blueglass Bastion', 'Pixelated Plateau', 'Copperchunk Crossing'] },
+  { id: 'pokemon', name: 'Pokémon', theme: 'aurora', sky: ['#164e63', '#0891b2', '#4c1d95'], accent: '#f0abfc', locations: ['Glimmerleaf Grove', 'Prismwater Basin', 'Cloudberry Summit', 'Duskpetal Field', 'Aurora Meadow'] },
+  { id: 'minecraft', name: 'Minecraft', theme: 'voxel', sky: ['#1e3a8a', '#166534', '#713f12'], accent: '#bef264', locations: ['Mossblock Meadow', 'Copperchunk Cavern', 'Redstone Switchyard', 'Cloudstone Shelf', 'Deepblue Quarry'] },
+  { id: 'super-mario', name: 'Super Mario', theme: 'storybook', sky: ['#1d4ed8', '#38bdf8', '#f97316'], accent: '#facc15', locations: ['Sunbeam Raceway', 'Cloudcap Orchard', 'Wonderbrick Rise', 'Starfruit Terrace', 'Mushroom Moonwalk'] },
+  { id: 'orbit-workshop', name: 'Orbit Workshop', theme: 'gears', sky: ['#0f172a', '#155e75', '#c2410c'], accent: '#fb923c', locations: ['Gyro Assembly Yard', 'The Lifter Gantry', 'Prismgear Foundry', 'Rotorway Station', 'Workshop Ring'] },
+  { id: 'glasswing-tales', name: 'Glasswing Tales', theme: 'crystals', sky: ['#155e75', '#0f766e', '#6b21a8'], accent: '#5eead4', locations: ['Shimmerglass Reach', 'Morrowlight Garden', 'Violetwing Bluff', 'Prism Petal Walk', 'Dawn through the Canopy'] },
+  { id: 'stormglass-saga', name: 'Stormglass Saga', theme: 'ruins', sky: ['#334155', '#155e75', '#7f1d1d'], accent: '#67e8f9', locations: ['Stormglass Causeway', 'Cinderwake Caldera', 'Quicksteel Rooftops', 'Runevale Library', 'The Fourfold Spire'] },
+  { id: 'starward-vanguard', name: 'Starward Vanguard', theme: 'space', sky: ['#020617', '#1e1b4b', '#7f1d1d'], accent: '#f97316', locations: ['Vanguard Dock', 'Cometfall Hangar', 'Prism Cannon Array', 'Darkside Relay', 'Dragonstar Expanse'] }
+];
+function createStageLayout(index, series) {
+  let seed = index + 1;
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let value = seed;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 0x100000000;
+  };
+  const sizeLevel = (index * 7) % 5;
+  const groundWidth = 980 + sizeLevel * 150 + Math.floor(random() * 81);
+  const ground = {
+    x: 100 + Math.floor(random() * (ARENA_W - groundWidth - 200)),
+    w: groundWidth,
+    y: 270 + Math.floor(random() * 121)
+  };
+  const stageWidth = 620 + sizeLevel * 315 + Math.floor(random() * 121);
+  const blastLeftMargin = 300 + sizeLevel * 100 + Math.floor(random() * 101);
+  const blastRightMargin = 300 + sizeLevel * 100 + Math.floor(random() * 101);
+  const blastVerticalMargin = 350 + sizeLevel * 90 + Math.floor(random() * 101);
+  const platforms = [];
+  const addPlatform = (x, y, w, h = 22) => {
+    w = Math.round(Math.max(120, Math.min(520, w)));
+    platforms.push({
+      x: Math.round(Math.max(20, Math.min(ARENA_W - w - 20, x))),
+      y: Math.round(Math.max(420, Math.min(860, y))),
+      w,
+      h,
+      solid: false
+    });
+  };
+  const center = ARENA_W / 2 + Math.floor((random() - 0.5) * 360);
+  const count = 3 + Math.floor(random() * 4);
+  const width = 180 + Math.floor(random() * 211);
+  const baseY = ground.y + 105 + Math.floor(random() * 70);
+  const layoutNames = [
+    ['Bridgework', 'A long center span with separated upper ledges.'],
+    ['Ascension', 'A climbing route of staggered platforms.'],
+    ['Descent', 'A descending route crosses the arena.'],
+    ['Spire', 'Nested platforms build a tall central tower.'],
+    ['Twin Shelves', 'Offset ledges split the arena into two sides.'],
+    ['Switchback', 'A winding path changes direction across the stage.'],
+    ['Archipelago', 'Scattered islands leave open gaps between landings.'],
+    ['Crown', 'A high central platform overlooks lower side ledges.'],
+    ['Terraces', 'Broad and narrow shelves alternate across several levels.'],
+    ['Crosswind', 'Platforms alternate between the arena edges and center.']
+  ];
+  const layoutIndex = Math.floor(random() * layoutNames.length);
+
+  switch (layoutIndex) {
+    case 0:
+      addPlatform(center - width * 1.35, baseY + 75, width, 24);
+      addPlatform(center - width / 2, baseY + 150, width * 1.8, 28);
+      addPlatform(center + width * 0.35, baseY + 55, width, 24);
+      addPlatform(center - width * 0.55, baseY + 245, width * 0.8, 20);
+      break;
+    case 1:
+    case 2: {
+      for (let step = 0; step < count; step++) {
+        const x = 130 + step * (1720 / (count - 1)) + (random() - 0.5) * 100;
+        const climb = step * (layoutIndex === 1 ? 64 : -64);
+        addPlatform(x, baseY + climb, width * (0.72 + random() * 0.65), 20 + Math.floor(random() * 9));
+      }
+      break;
+    }
+    case 3:
+      for (let level = 0; level < count; level++) {
+        const levelWidth = 480 - level * 48 + Math.floor(random() * 70);
+        addPlatform(center - levelWidth / 2 + (random() - 0.5) * 70,
+          baseY + level * 76, levelWidth, 24);
+      }
+      break;
+    case 4:
+      for (let side = 0; side < 2; side++) {
+        for (let level = 0; level < Math.ceil(count / 2); level++) {
+          const x = side === 0 ? 110 + level * (width * 0.72) : ARENA_W - 110 - width * (1 + level * 0.72);
+          addPlatform(x + (random() - 0.5) * 90, baseY + level * 105 + side * 42,
+            width * (0.85 + random() * 0.5), 22);
+        }
+      }
+      break;
+    case 5:
+      for (let step = 0; step < count; step++) {
+        const direction = step % 2 === 0 ? 1 : -1;
+        const x = 100 + step * (1800 / (count - 1)) + (random() - 0.5) * 130;
+        addPlatform(x, baseY + step * 34 + direction * 34, width * (0.75 + random() * 0.6), 22);
+      }
+      break;
+    case 6:
+      for (let island = 0; island < count + 1; island++) {
+        addPlatform(90 + random() * 1700, baseY + random() * 285,
+          140 + random() * 280, 18 + Math.floor(random() * 10));
+      }
+      break;
+    case 7:
+      addPlatform(center - width * 1.75, baseY + 20, width * 1.15, 22);
+      addPlatform(center + width * 0.6, baseY + 20, width * 1.15, 22);
+      addPlatform(center - width * 1.05, baseY + 125, width * 1.1, 24);
+      addPlatform(center - width * 0.52, baseY + 235, width * 1.05, 28);
+      addPlatform(center - width * 1.5, baseY + 325, width * 0.75, 20);
+      break;
+    case 8:
+      for (let terrace = 0; terrace < count; terrace++) {
+        const x = terrace % 2 === 0 ? 100 + random() * 360 : 1540 + random() * 360;
+        addPlatform(x, baseY + terrace * 62, width * (0.8 + random() * 0.8),
+          20 + Math.floor(random() * 8));
+      }
+      addPlatform(center - width, baseY + 115, width * 2, 26);
+      break;
+    case 9:
+      for (let pass = 0; pass < count; pass++) {
+        const x = pass % 2 === 0
+          ? 110 + random() * 400
+          : 1490 + random() * 400;
+        addPlatform(x, baseY + pass * 56, width * (0.8 + random() * 0.7), 22);
+      }
+      addPlatform(center - width * 0.7, baseY + 82, width * 1.4, 24);
+      addPlatform(center - width * 0.45, baseY + 208, width * 0.9, 20);
+      break;
+  }
+
+  platforms.forEach((platform, platformIndex) => {
+    const shapeVariant = platformIndex === 0 ? 2
+      : platformIndex <= 2 ? 5
+        : (index * 3 + platformIndex * 5) % 9;
+    if (shapeVariant <= 4) {
+      platform.shape = 'thick';
+      platform.h = 42 + Math.floor(random() * 39);
+      platform.solid = true;
+    } else {
+      platform.shape = 'thin';
+      platform.solid = (platformIndex + index) % 3 === 0;
+      if (platform.solid) platform.h = Math.max(platform.h, 32);
+    }
+  });
+
+  const geometryMinX = Math.min(ground.x, ...platforms.map(({ x }) => x));
+  const geometryMaxX = Math.max(ground.x + ground.w, ...platforms.map(({ x, w }) => x + w));
+  const geometryScale = stageWidth / (geometryMaxX - geometryMinX);
+  const geometryOffset = (ARENA_W - stageWidth) / 2 -
+    geometryMinX * geometryScale;
+  ground.x = Math.round(ground.x * geometryScale + geometryOffset);
+  ground.w = Math.round(ground.w * geometryScale);
+  for (const platform of platforms) {
+    platform.x = Math.round(platform.x * geometryScale + geometryOffset);
+    platform.w = Math.max(80, Math.round(platform.w * geometryScale));
+  }
+
+  const locationIndex = Math.floor(index / STAGE_SERIES.length);
+  const location = series.locations[locationIndex];
+  const stageTop = Math.max(ground.y, ...platforms.map((platform) => platform.y));
+  const stageLeft = Math.min(ground.x, ...platforms.map((platform) => platform.x));
+  const stageRight = Math.max(ground.x + ground.w,
+    ...platforms.map((platform) => platform.x + platform.w));
+  const blastZones = {
+    left: stageLeft - blastLeftMargin,
+    right: stageRight + blastRightMargin,
+    bottom: ground.y - blastVerticalMargin,
+    top: stageTop + blastVerticalMargin
+  };
+  return {
+    name: `${series.name} — ${location}`,
+    description: `${location} is a one-of-a-kind battleground from the ${series.name} world: ${layoutNames[layoutIndex][1]}`,
+    size: { width: Math.round(stageWidth), height: Math.round(stageTop - ground.y) },
+    theme: series.theme,
+    sky: series.sky,
+    accent: series.accent,
+    series: series.name,
+    sceneSeed: index + 1,
+    ground,
+    platforms,
+    blastZoneSize: {
+      width: Math.round(blastZones.right - blastZones.left),
+      height: Math.round(blastZones.top - blastZones.bottom)
+    },
+    blastZones
+  };
+}
+function createStageMusic(index, seriesIndex) {
+  const scales = [
+    [0, 2, 4, 7, 9, 12, 14, 16, 19, 21],
+    [0, 3, 5, 7, 10, 12, 15, 17, 19, 22],
+    [0, 2, 5, 7, 9, 12, 14, 17, 19, 21],
+    [0, 3, 5, 8, 10, 12, 15, 17, 20, 22]
+  ];
+  let seed = (index + 1) * 0x45d9f3b + (seriesIndex + 1) * 0x119de1f3;
+  const random = () => {
+    seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
+    seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
+    return ((seed ^ (seed >>> 16)) >>> 0) / 0x100000000;
+  };
+  const scale = scales[seriesIndex % scales.length];
+  const chordDegrees = [0, 3, 4, 2].map((degree, bar) =>
+    (degree + Math.floor(random() * 2) + bar) % 6
+  );
+  return {
+    root: 40 + (index * 7) % 19,
+    scale,
+    lead: Array.from({ length: 64 }, () =>
+      random() < 0.22 ? null : Math.floor(random() * scale.length)
+    ),
+    chords: chordDegrees,
+    quality: seriesIndex % 2 ? [0, 3, 7] : [0, 4, 7],
+    waveform: ['triangle', 'sine', 'square', 'triangle'][seriesIndex % 4]
+  };
+}
+const STAGES = Array.from({ length: 100 }, (_, index) => {
+  const series = STAGE_SERIES[index % STAGE_SERIES.length];
+  const layout = createStageLayout(index, series);
+  return {
+    ...layout,
+    id: `${series.id}-${String(index + 1).padStart(3, '0')}`,
+    music: createStageMusic(index, index % STAGE_SERIES.length)
+  };
+});
+STAGES.push({
+  id: 'sunken-crown-temple',
+  name: 'The Sunken Crown',
+  description: 'An enormous temple arena with a massive central hall, towering colonnades, mirrored side sanctums, and a high central crossing.',
+  size: { width: 1880, height: 420 },
+  theme: 'temple',
+  sky: ['#17202b', '#64513e', '#b58c5a'],
+  accent: '#e8c77a',
+  series: 'Original Worlds',
+  sceneSeed: 101,
+  ground: { x: 240, y: 300, w: 1520 },
+  platforms: [
+    { x: 70, y: 430, w: 300, h: 56, solid: true, shape: 'thick' },
+    { x: 260, y: 575, w: 280, h: 56, solid: true, shape: 'thick' },
+    { x: 455, y: 460, w: 270, h: 46, solid: false, shape: 'thin' },
+    { x: 720, y: 520, w: 560, h: 64, solid: true, shape: 'thick' },
+    { x: 820, y: 710, w: 360, h: 28, solid: false, shape: 'thin' },
+    { x: 1275, y: 460, w: 270, h: 46, solid: false, shape: 'thin' },
+    { x: 1460, y: 575, w: 280, h: 56, solid: true, shape: 'thick' },
+    { x: 1630, y: 430, w: 300, h: 56, solid: true, shape: 'thick' }
+  ],
+  blastZoneSize: { width: 2560, height: 1240 },
+  blastZones: { left: -280, right: 2280, bottom: -140, top: 1100 },
+  music: createStageMusic(100, 18)
+});
+STAGES.push(
   {
-    id: 'starfall',
-    name: 'Starfall Summit',
-    description: 'Floating platforms above a midnight observatory.',
-    theme: 'stars',
-    sky: ['#07152f', '#172554', '#312e81'],
-    accent: '#a5b4fc',
-    ground: { x: 700, w: 600, y: 350 },
+    id: 'skyrail-nexus',
+    name: 'Skyrail Nexus',
+    description: 'A suspended transit hub where a broad central platform links six staggered rail shelves.',
+    size: { width: 1680, height: 440 },
+    theme: 'city',
+    sky: ['#07152f', '#1e3a8a', '#7c3aed'],
+    accent: '#38bdf8',
+    series: 'Original Worlds',
+    sceneSeed: 102,
+    ground: { x: 320, y: 310, w: 1360 },
     platforms: [
-      { x: 470, y: 590, w: 250, h: 22 },
-      { x: 1280, y: 590, w: 250, h: 22 },
-      { x: 880, y: 510, w: 240, h: 20 }
-    ]
+      { x: 150, y: 470, w: 220, h: 34, solid: true, shape: 'thick' },
+      { x: 390, y: 590, w: 260, h: 34, solid: false, shape: 'thin' },
+      { x: 680, y: 430, w: 640, h: 62, solid: true, shape: 'thick' },
+      { x: 735, y: 650, w: 530, h: 28, solid: false, shape: 'thin' },
+      { x: 1350, y: 590, w: 260, h: 34, solid: false, shape: 'thin' },
+      { x: 1630, y: 470, w: 220, h: 34, solid: true, shape: 'thick' }
+    ],
+    blastZoneSize: { width: 2340, height: 1260 },
+    blastZones: { left: -260, right: 2080, bottom: -110, top: 1150 },
+    music: createStageMusic(101, 9)
   },
   {
-    id: 'mosswood',
-    name: 'Mosswood Hollow',
-    description: 'A sunlit forest with stepping-stone branches.',
-    theme: 'forest',
-    sky: ['#14352b', '#28604a', '#8eaa64'],
-    accent: '#bef264',
-    ground: { x: 560, w: 880, y: 330 },
+    id: 'coral-observatory',
+    name: 'Coral Observatory',
+    description: 'A moonlit ocean station with a telescopic main deck and branching coral balconies.',
+    size: { width: 1760, height: 410 },
+    theme: 'ocean',
+    sky: ['#082f49', '#155e75', '#164e63'],
+    accent: '#67e8f9',
+    series: 'Original Worlds',
+    sceneSeed: 103,
+    ground: { x: 280, y: 320, w: 1440 },
     platforms: [
-      { x: 590, y: 520, w: 250, h: 24 },
-      { x: 1160, y: 520, w: 250, h: 24 },
-      { x: 860, y: 600, w: 280, h: 22 }
-    ]
+      { x: 100, y: 470, w: 310, h: 52, solid: true, shape: 'thick' },
+      { x: 260, y: 610, w: 230, h: 26, solid: false, shape: 'thin' },
+      { x: 540, y: 520, w: 340, h: 48, solid: true, shape: 'thick' },
+      { x: 820, y: 680, w: 360, h: 30, solid: false, shape: 'thin' },
+      { x: 1120, y: 520, w: 340, h: 48, solid: true, shape: 'thick' },
+      { x: 1510, y: 610, w: 230, h: 26, solid: false, shape: 'thin' },
+      { x: 1590, y: 470, w: 310, h: 52, solid: true, shape: 'thick' }
+    ],
+    blastZoneSize: { width: 2440, height: 1280 },
+    blastZones: { left: -300, right: 2140, bottom: -120, top: 1160 },
+    music: createStageMusic(102, 1)
   },
   {
-    id: 'gearworks',
-    name: 'Clockwork Foundry',
-    description: 'Copper gears turn beneath a furnace-lit sky.',
+    id: 'clockwork-cathedral',
+    name: 'Clockwork Cathedral',
+    description: 'A towering brass sanctuary with long clockrail galleries and a narrow rising nave.',
+    size: { width: 1460, height: 480 },
     theme: 'gears',
     sky: ['#1f1720', '#57342b', '#b45309'],
     accent: '#fbbf24',
-    ground: { x: 650, w: 700, y: 310 },
+    series: 'Original Worlds',
+    sceneSeed: 104,
+    ground: { x: 440, y: 330, w: 1120 },
     platforms: [
-      { x: 400, y: 530, w: 230, h: 24 },
-      { x: 1370, y: 530, w: 230, h: 24 },
-      { x: 870, y: 580, w: 260, h: 22 }
-    ]
+      { x: 180, y: 440, w: 420, h: 58, solid: true, shape: 'thick' },
+      { x: 410, y: 590, w: 260, h: 30, solid: false, shape: 'thin' },
+      { x: 730, y: 520, w: 540, h: 62, solid: true, shape: 'thick' },
+      { x: 790, y: 710, w: 420, h: 32, solid: false, shape: 'thin' },
+      { x: 1320, y: 590, w: 260, h: 30, solid: false, shape: 'thin' },
+      { x: 1400, y: 440, w: 420, h: 58, solid: true, shape: 'thick' }
+    ],
+    blastZoneSize: { width: 2200, height: 1320 },
+    blastZones: { left: -180, right: 2020, bottom: -150, top: 1170 },
+    music: createStageMusic(103, 3)
   },
   {
-    id: 'crystalbay',
-    name: 'Crystal Bay',
-    description: 'Glassy blue cliffs above a luminous tide.',
-    theme: 'crystals',
-    sky: ['#082f49', '#155e75', '#164e63'],
-    accent: '#67e8f9',
-    ground: { x: 750, w: 500, y: 380 },
+    id: 'ember-crown-caldera',
+    name: 'Ember-Crown Caldera',
+    description: 'A volcanic rim stage with a fractured center shelf and fiery ledges wrapped around the crater.',
+    size: { width: 1580, height: 430 },
+    theme: 'cavern',
+    sky: ['#1c1917', '#7f1d1d', '#c2410c'],
+    accent: '#fb923c',
+    series: 'Original Worlds',
+    sceneSeed: 105,
+    ground: { x: 210, y: 300, w: 1580 },
     platforms: [
-      { x: 500, y: 590, w: 220, h: 22 },
-      { x: 1280, y: 590, w: 220, h: 22 },
-      { x: 890, y: 650, w: 220, h: 20 }
-    ]
+      { x: 70, y: 430, w: 330, h: 64, solid: true, shape: 'thick' },
+      { x: 280, y: 585, w: 220, h: 30, solid: false, shape: 'thin' },
+      { x: 560, y: 470, w: 280, h: 50, solid: true, shape: 'thick' },
+      { x: 860, y: 560, w: 280, h: 50, solid: true, shape: 'thick' },
+      { x: 720, y: 720, w: 560, h: 32, solid: false, shape: 'thin' },
+      { x: 1160, y: 470, w: 280, h: 50, solid: true, shape: 'thick' },
+      { x: 1490, y: 585, w: 220, h: 30, solid: false, shape: 'thin' },
+      { x: 1600, y: 430, w: 330, h: 64, solid: true, shape: 'thick' }
+    ],
+    blastZoneSize: { width: 2380, height: 1300 },
+    blastZones: { left: -220, right: 2160, bottom: -130, top: 1170 },
+    music: createStageMusic(104, 7)
+  },
+  {
+    id: 'starfall-colosseum',
+    name: 'Starfall Colosseum',
+    description: 'A vast celestial arena built around a low ring, two pillars, and an elevated orbital arch.',
+    size: { width: 1820, height: 400 },
+    theme: 'stars',
+    sky: ['#020617', '#312e81', '#7c2d12'],
+    accent: '#f97316',
+    series: 'Original Worlds',
+    sceneSeed: 106,
+    ground: { x: 200, y: 300, w: 1600 },
+    platforms: [
+      { x: 80, y: 450, w: 280, h: 44, solid: false, shape: 'thin' },
+      { x: 330, y: 560, w: 300, h: 56, solid: true, shape: 'thick' },
+      { x: 610, y: 430, w: 780, h: 34, solid: false, shape: 'thin' },
+      { x: 760, y: 650, w: 480, h: 64, solid: true, shape: 'thick' },
+      { x: 1370, y: 560, w: 300, h: 56, solid: true, shape: 'thick' },
+      { x: 1640, y: 450, w: 280, h: 44, solid: false, shape: 'thin' }
+    ],
+    blastZoneSize: { width: 2500, height: 1260 },
+    blastZones: { left: -280, right: 2220, bottom: -120, top: 1140 },
+    music: createStageMusic(105, 0)
+  },
+  {
+    id: 'briar-bastion',
+    name: 'Briar Bastion',
+    description: 'An overgrown woodland fortress with a broad ruined gate and thorny asymmetrical towers.',
+    size: { width: 1720, height: 460 },
+    theme: 'forest',
+    sky: ['#14352b', '#28604a', '#8eaa64'],
+    accent: '#bef264',
+    series: 'Original Worlds',
+    sceneSeed: 107,
+    ground: { x: 260, y: 315, w: 1480 },
+    platforms: [
+      { x: 90, y: 455, w: 390, h: 70, solid: true, shape: 'thick' },
+      { x: 180, y: 620, w: 260, h: 28, solid: false, shape: 'thin' },
+      { x: 510, y: 520, w: 260, h: 48, solid: true, shape: 'thick' },
+      { x: 720, y: 680, w: 560, h: 32, solid: false, shape: 'thin' },
+      { x: 1230, y: 520, w: 260, h: 48, solid: true, shape: 'thick' },
+      { x: 1560, y: 620, w: 260, h: 28, solid: false, shape: 'thin' },
+      { x: 1520, y: 455, w: 390, h: 70, solid: true, shape: 'thick' }
+    ],
+    blastZoneSize: { width: 2420, height: 1340 },
+    blastZones: { left: -260, right: 2160, bottom: -170, top: 1170 },
+    music: createStageMusic(106, 2)
   }
-];
-const STAGE_LAYOUTS = [
-  {
-    name: 'Classic',
-    description: 'A broad center arena with three staggered platforms.',
-    ground: { x: 600, w: 800, y: 330 },
-    platforms: [
-      { x: 350, y: 500, w: 300, h: 22 },
-      { x: 1350, y: 500, w: 300, h: 22 },
-      { x: 850, y: 560, w: 300, h: 22 }
-    ]
-  },
-  {
-    name: 'Open Field',
-    description: 'A long, flat battlefield with no platforms.',
-    ground: { x: 250, w: 1500, y: 330 },
-    platforms: []
-  },
-  {
-    name: 'High Wings',
-    description: 'Two high side platforms surround a narrow ground.',
-    ground: { x: 700, w: 600, y: 300 },
-    platforms: [
-      { x: 150, y: 500, w: 400, h: 24 },
-      { x: 1450, y: 500, w: 400, h: 24 }
-    ]
-  },
-  {
-    name: 'Rising Steps',
-    description: 'A staircase climbs from the left edge to the right.',
-    ground: { x: 650, w: 700, y: 300 },
-    platforms: [
-      { x: 210, y: 380, w: 280, h: 22 },
-      { x: 500, y: 440, w: 280, h: 22 },
-      { x: 790, y: 500, w: 280, h: 22 },
-      { x: 1080, y: 560, w: 280, h: 22 }
-    ]
-  },
-  {
-    name: 'Falling Steps',
-    description: 'A descending staircase gives the right side the high ground.',
-    ground: { x: 650, w: 700, y: 300 },
-    platforms: [
-      { x: 1640, y: 380, w: 280, h: 22 },
-      { x: 1350, y: 440, w: 280, h: 22 },
-      { x: 1060, y: 500, w: 280, h: 22 },
-      { x: 770, y: 560, w: 280, h: 22 }
-    ]
-  },
-  {
-    name: 'Sky Tower',
-    description: 'Small platforms stack into a tall central tower.',
-    ground: { x: 700, w: 600, y: 300 },
-    platforms: [
-      { x: 790, y: 380, w: 420, h: 22 },
-      { x: 850, y: 450, w: 300, h: 22 },
-      { x: 900, y: 520, w: 200, h: 22 }
-    ]
-  },
-  {
-    name: 'Skybridge',
-    description: 'A high bridge spans the arena above two side ledges.',
-    ground: { x: 600, w: 800, y: 300 },
-    platforms: [
-      { x: 180, y: 460, w: 420, h: 24 },
-      { x: 1400, y: 460, w: 420, h: 24 },
-      { x: 600, y: 520, w: 800, h: 26 }
-    ]
-  },
-  {
-    name: 'Crossroads',
-    description: 'A wide center platform connects four offset ledges.',
-    ground: { x: 400, w: 1200, y: 300 },
-    platforms: [
-      { x: 150, y: 400, w: 300, h: 22 },
-      { x: 1550, y: 400, w: 300, h: 22 },
-      { x: 600, y: 470, w: 800, h: 24 },
-      { x: 350, y: 530, w: 300, h: 22 },
-      { x: 1350, y: 530, w: 300, h: 22 }
-    ]
-  },
-  {
-    name: 'Zigzag',
-    description: 'Three offset platforms make a winding route across the stage.',
-    ground: { x: 650, w: 700, y: 300 },
-    platforms: [
-      { x: 180, y: 390, w: 360, h: 22 },
-      { x: 820, y: 470, w: 360, h: 22 },
-      { x: 1460, y: 550, w: 360, h: 22 }
-    ]
-  },
-  {
-    name: 'Split Levels',
-    description: 'A low central floor sits beneath two levels of separated ledges.',
-    ground: { x: 500, w: 1000, y: 280 },
-    platforms: [
-      { x: 170, y: 390, w: 460, h: 24 },
-      { x: 1370, y: 390, w: 460, h: 24 },
-      { x: 580, y: 460, w: 340, h: 22 },
-      { x: 1080, y: 460, w: 340, h: 22 },
-      { x: 800, y: 530, w: 400, h: 24 }
-    ]
-  }
-];
-const STAGES = Array.from({ length: 100 }, (_, index) => {
-  const base = STAGE_THEMES[index % STAGE_THEMES.length];
-  const layout = STAGE_LAYOUTS[index % STAGE_LAYOUTS.length];
-  const variant = Math.floor(index / STAGE_LAYOUTS.length);
-  const groundWidth = Math.max(500, Math.min(1600, layout.ground.w + ((variant % 5) - 2) * 36));
-  const groundX = Math.max(100, Math.min(ARENA_W - groundWidth - 100,
-    layout.ground.x + ((variant * 73) % 161) - 80));
-  const groundY = Math.max(260, Math.min(390, layout.ground.y + ((variant % 3) - 1) * 16));
-  const platforms = layout.platforms.map((platform, platformIndex) => ({
-    ...platform,
-    x: Math.max(20, Math.min(ARENA_W - platform.w - 20,
-      platform.x + ((variant * (platformIndex + 3) * 31) % 121) - 60)),
-    y: Math.max(420, Math.min(820,
-      platform.y + ((variant * (platformIndex + 2) * 13) % 81) - 40))
-  }));
-  return {
-    ...base,
-    id: `${base.id}-${String(index + 1).padStart(3, '0')}`,
-    name: `${base.name} ${String(index + 1).padStart(2, '0')}`,
-    description: `${layout.name}: ${layout.description}`,
-    ground: { x: groundX, w: groundWidth, y: groundY },
-    platforms
-  };
-});
+);
 let selectedStage = STAGES[0];
 
 const MAX_STOCKS = 3;
 const keys = {};
 let gameRunning = false;
+let showHitboxes = false;
 let gameMode = 'two-player';
 let cpuFrame = 0;
 let onlineFrame = 0;
@@ -210,6 +433,7 @@ const online = {
 let particles = [];
 let projectiles = [];
 let fighters = [];
+const camera = { x: ARENA_W / 2, y: ARENA_H / 2, zoom: 1 };
 
 const EXTRA_FIGHTERS = (() => {
   const rows = [
@@ -701,19 +925,6 @@ let musicTimer = null;
 let musicStep = 0;
 const MUSIC_TEMPO = 112;
 const MUSIC_STEP_MS = 60_000 / MUSIC_TEMPO / 4;
-const MUSIC_SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
-const MUSIC_LEAD = [
-  7, null, 9, null, 7, 4, 2, null, 4, null, 7, null, 9, 7, 4, null,
-  5, null, 7, null, 9, 7, 5, null, 4, null, 2, null, 4, 7, 9, null,
-  9, null, 8, null, 7, 4, 5, null, 7, null, 9, null, 7, 5, 4, null,
-  5, null, 7, null, 9, 7, 5, null, 4, null, 2, null, 4, 2, 0, null
-];
-const MUSIC_CHORDS = [
-  { root: 48, quality: [0, 4, 7] },
-  { root: 45, quality: [0, 3, 7] },
-  { root: 41, quality: [0, 4, 7] },
-  { root: 43, quality: [0, 4, 7] }
-];
 
 function midiFrequency(note) {
   return 440 * 2 ** ((note - 69) / 12);
@@ -755,13 +966,61 @@ function playSound(type) {
     playTone(520, 'sine', 0.08, 0.25);
     setTimeout(() => playTone(880, 'triangle', 0.25, 0.3), 40);
     setTimeout(() => playTone(110, 'sawtooth', 0.4, 0.35), 100);
-  } else if (type === 'swing') {
-    playTone(320, 'triangle', 0.08, 0.08);
   } else if (type === 'jump') {
     playTone(300, 'sine', 0.1, 0.12);
+  } else if (type === 'land') {
+    playTone(125, 'sine', 0.12, 0.16);
+    setTimeout(() => playTone(78, 'triangle', 0.08, 0.1), 24);
+  } else if (type === 'drop') {
+    playTone(260, 'triangle', 0.1, 0.1);
+    setTimeout(() => playTone(145, 'sine', 0.12, 0.1), 35);
+  } else if (type === 'charge') {
+    playTone(230, 'sine', 0.16, 0.1);
+    setTimeout(() => playTone(390, 'triangle', 0.14, 0.12), 90);
+  } else if (type === 'projectile') {
+    playTone(740, 'triangle', 0.08, 0.1);
+    setTimeout(() => playTone(480, 'sine', 0.12, 0.08), 35);
+  } else if (type === 'block') {
+    playTone(620, 'square', 0.045, 0.1);
+    setTimeout(() => playTone(380, 'triangle', 0.08, 0.09), 35);
+  } else if (type === 'grab') {
+    playTone(165, 'square', 0.07, 0.12);
+    setTimeout(() => playTone(245, 'triangle', 0.08, 0.1), 45);
+  } else if (type === 'throw') {
+    playTone(390, 'triangle', 0.08, 0.13);
+    setTimeout(() => playTone(125, 'sawtooth', 0.18, 0.14), 55);
+  } else if (type === 'escape') {
+    playTone(340, 'sine', 0.06, 0.1);
+    setTimeout(() => playTone(690, 'triangle', 0.11, 0.12), 45);
+  } else if (type === 'pickup') {
+    playTone(520, 'sine', 0.07, 0.1);
+    setTimeout(() => playTone(780, 'triangle', 0.12, 0.1), 45);
   } else if (type === 'ko') {
     playTone(220, 'sawtooth', 0.2, 0.25);
     setTimeout(() => playTone(110, 'square', 0.4, 0.3), 100);
+  }
+}
+
+function playActionSound(attack) {
+  const actionName = attack.anim || attack.label || attack.move || 'attack';
+  let hash = 2166136261;
+  for (let i = 0; i < actionName.length; i++) {
+    hash = Math.imul(hash ^ actionName.charCodeAt(i), 16777619) >>> 0;
+  }
+  const baseFrequency = 190 + hash % 390;
+  const intervals = [1.25, 1.333, 1.5, 1.667];
+  const interval = intervals[(hash >>> 8) % intervals.length];
+  const special = attack.kind === 'special';
+  const waveform = attack.isSmash ? 'square' : special ? 'sawtooth' : 'triangle';
+  playTone(baseFrequency, waveform, 0.075, 0.1);
+  setTimeout(() => playTone(
+    Math.min(1200, baseFrequency * interval),
+    special ? 'triangle' : 'sine',
+    0.09,
+    0.09
+  ), 32);
+  if (special) {
+    setTimeout(() => playTone(baseFrequency * 0.72, 'sine', 0.11, 0.07), 72);
   }
 }
 
@@ -769,17 +1028,21 @@ function startMusicLoop() {
   if (musicTimer) clearInterval(musicTimer);
   musicTimer = setInterval(() => {
     if (!audioEnabled || !audioCtx || !gameRunning) return;
+    const track = selectedStage.music;
     const step = musicStep % 16;
-    const bar = Math.floor(musicStep / 16);
-    const chord = MUSIC_CHORDS[bar % MUSIC_CHORDS.length];
+    const bar = Math.floor(musicStep / 16) % track.chords.length;
+    const chord = {
+      root: track.root + track.scale[track.chords[bar]],
+      quality: track.quality
+    };
 
     if (step === 0) {
       for (const interval of chord.quality) {
-        playTone(midiFrequency(chord.root + 24 + interval), 'triangle', 0.48, 0.014);
+        playTone(midiFrequency(chord.root + 24 + interval), track.waveform, 0.48, 0.014);
       }
     }
     if (step % 4 === 0) {
-      playTone(midiFrequency(chord.root), 'triangle', 0.2, 0.075);
+      playTone(midiFrequency(chord.root), track.waveform, 0.2, 0.075);
       playTone(step === 0 || step === 8 ? 62 : 150, 'sine', 0.11, step === 0 || step === 8 ? 0.075 : 0.026);
     } else if (step % 2 === 1) {
       playTone(1500, 'sine', 0.025, 0.008);
@@ -789,9 +1052,9 @@ function startMusicLoop() {
       playTone(392, 'sine', 0.045, 0.012);
     }
 
-    const lead = MUSIC_LEAD[musicStep % MUSIC_LEAD.length];
+    const lead = track.lead[musicStep % track.lead.length];
     if (lead !== null) {
-      playTone(midiFrequency(60 + MUSIC_SCALE[lead]), 'triangle', 0.19, 0.05);
+      playTone(midiFrequency(track.root + 24 + track.scale[lead]), track.waveform, 0.19, 0.05);
     }
     musicStep++;
   }, MUSIC_STEP_MS);
@@ -811,6 +1074,9 @@ function makeFighter(x, y, dir, char) {
     weight: character.weight || 1,
     gravity: character.gravity || 0.48,
     jumpLock: false, attackLock: false, specialLock: false,
+    upSpecialUsed: false,
+    dropThroughTimer: 0,
+    downLock: false,
     hitstun: 0,
     powerBoost: 0,
     gyroActive: false,
@@ -1120,6 +1386,8 @@ const tierListMethod = document.getElementById('tier-list-method');
 const tierListOpen = document.getElementById('tier-list-open');
 const tierListClose = document.getElementById('tier-list-close');
 const selectedStageDescription = document.getElementById('selected-stage-description');
+const randomCharacterButton = document.getElementById('random-character');
+const randomStageButton = document.getElementById('random-stage');
 const backToFighters = document.getElementById('back-to-fighters');
 const fightNow = document.getElementById('fight-now');
 const p1SelectionStatus = document.getElementById('p1-selection-status');
@@ -1141,6 +1409,9 @@ const onlineMembersLabel = document.getElementById('online-members');
 const onlineFightLabel = document.getElementById('online-fight-label');
 const onlineFightToggle = document.getElementById('online-fight');
 const selectCpuFighter = document.getElementById('select-cpu-fighter');
+const cpuRosterControl = document.getElementById('cpu-roster-control');
+const cpuRosterList = document.getElementById('cpu-roster-list');
+const addCpuButton = document.getElementById('add-cpu');
 const p1Hint = document.getElementById('p1-hint');
 const p2Hint = document.getElementById('p2-hint');
 const p1SelectionTitle = document.querySelector('.p1-player strong');
@@ -1158,6 +1429,11 @@ let stageCursorIndex = 0;
 const cursorIndices = { p1: 0, p2: 1 };
 const playerLocked = { p1: false, p2: false };
 let lastCursorPlayer = 'p1';
+let activeCpuSlot = 0;
+let cpuSlots = [{
+  fighterId: visibleCharacterIds[cursorIndices.p2],
+  personality: 0
+}];
 
 function canEnterStageSelect() {
   if (gameMode === 'online-host') {
@@ -1223,6 +1499,17 @@ function startNewMatch() {
   beginMatch(fighter1, fighter2, selectedStage);
 }
 
+function createCpuRoster(playerFighterId) {
+  return [
+    { id: 'local-p1', fighterId: playerFighterId },
+    ...cpuSlots.map((slot, index) => ({
+      id: `local-cpu-${index + 1}`,
+      fighterId: slot.fighterId,
+      cpuPersonality: slot.personality
+    }))
+  ];
+}
+
 function beginMatch(fighter1, fighter2, stage, participants = null) {
   selectedStage = stage;
   initAudio();
@@ -1232,18 +1519,25 @@ function beginMatch(fighter1, fighter2, stage, participants = null) {
   online.remoteKeys = {};
   online.remoteInputs = {};
   for (const key of Object.keys(keys)) keys[key] = false;
-  const roster = participants || [
-    { id: 'local-p1', fighterId: fighter1 },
-    { id: 'local-p2', fighterId: fighter2 }
-  ];
+  let roster = participants;
+  if (!roster && gameMode === 'one-player') {
+    roster = createCpuRoster(fighter1);
+  } else if (!roster) {
+    roster = [
+      { id: 'local-p1', fighterId: fighter1 },
+      { id: 'local-p2', fighterId: fighter2 }
+    ];
+  }
   const ground = selectedStage.ground;
   fighters = roster.map((member, index) => {
-    const x = ground.x + ground.w * (index + 1) / (roster.length + 1) - 41;
+    const width = CHARACTERS[member.fighterId].width;
+    const x = ground.x + ground.w * (index + 1) / (roster.length + 1) - width / 2;
     const fighter = makeFighter(x, ground.y + 50, x < ground.x + ground.w / 2 ? 1 : -1, member.fighterId);
     fighter.networkId = member.id;
     fighter.playerNumber = index + 1;
     fighter.playerName = member.name || '';
     fighter.projectileCooldown = 0;
+    if (member.cpuPersonality !== undefined) fighter.cpuPersonality = member.cpuPersonality;
     return fighter;
   });
   p1 = fighters[0];
@@ -1252,16 +1546,16 @@ function beginMatch(fighter1, fighter2, stage, participants = null) {
   label2.textContent = CHARACTERS[p2.char].name.toUpperCase();
   p1Hint.textContent = gameMode === 'online-guest'
     ? 'ONLINE · Host controls Player 1'
-    : 'WASD move · W aim up · Space jump · F attack · G + direction special · mash to escape grabs';
+    : 'WASD · Space jump · S drop through · one up special per airtime · F attack · G special · mash to escape grabs';
   p2Hint.textContent = gameMode === 'one-player'
     ? 'CPU · Tournament move-aware AI'
     : gameMode === 'online-host'
       ? 'ONLINE · Multiplayer'
       : gameMode === 'online-guest'
         ? online.members.find((member) => member.id === online.playerId)?.fighting
-          ? 'ONLINE · WASD move · Space jump · F attack · G special'
+          ? 'ONLINE · WASD move · Space jump · S drop through · one up special per airtime'
           : 'ONLINE · Spectating'
-        : 'IJKL/arrows · I aim up · Right Shift jump · O attack · P + direction special · mash to escape grabs';
+        : 'IJKL/arrows · Right Shift jump · K/down drop through · one up special per airtime · O/P attack/special';
   setFighterAvatar(avatar1, p1.char);
   setFighterAvatar(avatar2, p2.char);
   percent1.textContent = '0%';
@@ -1271,7 +1565,8 @@ function beginMatch(fighter1, fighter2, stage, participants = null) {
   projectiles = [];
   gameRunning = true;
   arena.classList.add('match-running');
-  arena.classList.toggle('multiplayer-match', online.role === 'host' || online.role === 'guest');
+  arena.classList.toggle('multiplayer-match',
+    online.role === 'host' || online.role === 'guest' || (gameMode === 'one-player' && fighters.length > 2));
   onlineFightToggle.disabled = gameMode === 'online-guest';
   characterSelect.hidden = true;
   stageSelectScreen.hidden = true;
@@ -1592,6 +1887,69 @@ function sendOnlineState() {
   });
 }
 
+function renderCpuRoster() {
+  cpuRosterList.replaceChildren();
+  cpuSlots.forEach((slot, index) => {
+    const row = document.createElement('div');
+    row.className = 'cpu-slot';
+    row.classList.toggle('is-active', index === activeCpuSlot);
+    row.addEventListener('click', () => {
+      activeCpuSlot = index;
+      lastCursorPlayer = 'p2';
+      const selectedIndex = visibleCharacterIds.indexOf(slot.fighterId);
+      if (selectedIndex >= 0) cursorIndices.p2 = selectedIndex;
+      renderCpuRoster();
+      updateCharacterSelectUI();
+    });
+
+    const name = document.createElement('strong');
+    name.className = 'cpu-slot-name';
+    name.textContent = `CPU ${index + 1} · ${CHARACTERS[slot.fighterId]?.name || 'Choose fighter'}`;
+
+    const behavior = document.createElement('select');
+    behavior.setAttribute('aria-label', `CPU ${index + 1} behavior`);
+    for (const [value, label] of [
+      ['0', 'Balanced'],
+      ['1', 'Aggressive'],
+      ['2', 'Ranged'],
+      ['3', 'Aerial']
+    ]) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      option.selected = slot.personality === Number(value);
+      behavior.appendChild(option);
+    }
+    behavior.addEventListener('click', (event) => event.stopPropagation());
+    behavior.addEventListener('change', (event) => {
+      slot.personality = Number(event.target.value);
+      activeCpuSlot = index;
+      renderCpuRoster();
+      updateCharacterSelectUI();
+    });
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'cpu-slot-remove';
+    remove.textContent = '−';
+    remove.setAttribute('aria-label', `Remove CPU ${index + 1}`);
+    remove.disabled = cpuSlots.length <= 1;
+    remove.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (cpuSlots.length <= 1) return;
+      cpuSlots.splice(index, 1);
+      activeCpuSlot = Math.min(activeCpuSlot, cpuSlots.length - 1);
+      lastCursorPlayer = 'p2';
+      renderCpuRoster();
+      updateCharacterSelectUI();
+    });
+
+    row.append(name, behavior, remove);
+    cpuRosterList.appendChild(row);
+  });
+  addCpuButton.disabled = cpuSlots.length >= 7;
+}
+
 function populateCharacterSelect() {
   onlineFightToggle.addEventListener('change', sendSelectionUpdate);
   characterSearch.addEventListener('input', () => {
@@ -1612,10 +1970,41 @@ function populateCharacterSelect() {
   tierListClose.addEventListener('click', closeTierList);
   backToFighters.addEventListener('click', returnToCharacterSelect);
   fightNow.addEventListener('click', startNewMatch);
+  randomStageButton.addEventListener('click', () => {
+    stageCursorIndex = Math.floor(Math.random() * STAGES.length);
+    selectedStage = STAGES[stageCursorIndex];
+    updateStageSelectUI();
+  });
+  randomCharacterButton.addEventListener('click', () => {
+    if (visibleCharacterIds.length === 0) return;
+    const player = online.role === 'host' ? 'p1'
+      : online.role === 'guest' ? 'p2'
+        : lastCursorPlayer;
+    cursorIndices[player] = Math.floor(Math.random() * visibleCharacterIds.length);
+    playerLocked[player] = false;
+    lastCursorPlayer = player;
+    updateCharacterSelectUI();
+    sendSelectionUpdate();
+  });
   backToSelect.addEventListener('click', returnToCharacterSelect);
   for (const button of gameModeButtons) {
     button.addEventListener('click', () => setGameMode(button.dataset.gameMode));
   }
+  addCpuButton.addEventListener('click', () => {
+    if (cpuSlots.length >= 7) return;
+    const fighterId = visibleCharacterIds[cursorIndices.p2] ||
+      cpuSlots[activeCpuSlot]?.fighterId ||
+      CHARACTER_IDS[0];
+    cpuSlots.push({
+      fighterId,
+      personality: cpuSlots.length % 4
+    });
+    activeCpuSlot = cpuSlots.length - 1;
+    lastCursorPlayer = 'p2';
+    cursorIndices.p2 = Math.max(0, visibleCharacterIds.indexOf(fighterId));
+    renderCpuRoster();
+    updateCharacterSelectUI();
+  });
   createOnlineRoom.addEventListener('click', () => {
     const name = onlinePlayerNameInput.value.trim();
     if (!name || name.length > 16) {
@@ -1655,6 +2044,7 @@ function populateCharacterSelect() {
   });
   populateStageSelect();
   populateCharacterGrid('');
+  renderCpuRoster();
   populateTierList();
 }
 
@@ -1720,14 +2110,21 @@ function populateStageSelect() {
     card.className = 'stage-card';
     card.dataset.stageId = stage.id;
     card.setAttribute('aria-pressed', String(stage.id === selectedStage.id));
-    card.setAttribute('aria-label', `${stage.name}: ${stage.description}`);
+    const blastWidth = stage.blastZones.right - stage.blastZones.left;
+    const blastHeight = stage.blastZones.top - stage.blastZones.bottom;
+    const solidCount = stage.platforms.filter((platform) => platform.solid).length;
+    const thickCount = stage.platforms.filter((platform) => platform.shape === 'thick').length;
+    card.setAttribute('aria-label',
+      `${stage.name}: stage size ${stage.size.width} by ${stage.size.height}; ${thickCount} thick platforms, ${solidCount} solid platforms. ${stage.description} Blast zone ${Math.round(blastWidth)} by ${Math.round(blastHeight)}.`);
     const preview = document.createElement('span');
     preview.className = `stage-preview stage-${stage.theme}`;
+    preview.style.background = `linear-gradient(160deg, ${stage.sky[0]}, ${stage.sky[1]} 58%, ${stage.sky[2]})`;
     preview.setAttribute('aria-hidden', 'true');
     const previewSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    previewSvg.setAttribute('viewBox', `0 0 ${ARENA_W} ${ARENA_H}`);
+    previewSvg.setAttribute('viewBox',
+      `${stage.blastZones.left} ${ARENA_H - stage.blastZones.top} ${blastWidth} ${blastHeight}`);
     previewSvg.setAttribute('preserveAspectRatio', 'none');
-    for (const platform of [...stage.platforms, { ...stage.ground, h: 34 }]) {
+    for (const platform of [...stage.platforms, { ...stage.ground, h: GROUND_THICKNESS, solid: true }]) {
       const top = ARENA_H - platform.y;
       const height = platform.h || 27;
       const body = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -1735,17 +2132,28 @@ function populateStageSelect() {
       body.setAttribute('y', top);
       body.setAttribute('width', platform.w);
       body.setAttribute('height', height);
-      body.setAttribute('rx', '12');
-      body.setAttribute('fill', stage.accent);
-      body.setAttribute('stroke', '#f8fafc');
-      body.setAttribute('stroke-width', '9');
+      body.setAttribute('rx', platform.shape === 'thick' ? '5' : '12');
+      body.setAttribute('fill', platform.solid ? '#334155' : stage.accent);
+      body.setAttribute('stroke', platform.solid ? '#f8fafc' : '#cbd5e1');
+      body.setAttribute('stroke-width', platform.shape === 'thick' ? '5' : '9');
       previewSvg.appendChild(body);
     }
+    const blastOutline = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    blastOutline.setAttribute('x', stage.blastZones.left + 7);
+    blastOutline.setAttribute('y', ARENA_H - stage.blastZones.top + 7);
+    blastOutline.setAttribute('width', blastWidth - 14);
+    blastOutline.setAttribute('height', blastHeight - 14);
+    blastOutline.setAttribute('fill', 'none');
+    blastOutline.setAttribute('stroke', '#ff334d');
+    blastOutline.setAttribute('stroke-width', '14');
+    blastOutline.setAttribute('stroke-dasharray', '36 24');
+    previewSvg.appendChild(blastOutline);
     preview.appendChild(previewSvg);
     const name = document.createElement('strong');
     name.textContent = stage.name;
     const description = document.createElement('span');
-    description.textContent = stage.description;
+    description.textContent =
+      `${stage.size.width} × ${stage.size.height} · ${thickCount} thick platforms · ${stage.description}`;
     card.append(preview, name, description);
     card.addEventListener('click', () => {
       stageCursorIndex = index;
@@ -1764,7 +2172,8 @@ function updateStageSelectUI() {
     card.tabIndex = isSelected ? 0 : -1;
     if (isSelected) stageCursorIndex = index;
   }
-  selectedStageDescription.textContent = `${selectedStage.name} — ${selectedStage.description}`;
+  selectedStageDescription.textContent =
+    `${selectedStage.name} — ${selectedStage.size.width} × ${selectedStage.size.height} — ${selectedStage.description}`;
 }
 
 function enterStageSelect() {
@@ -1885,6 +2294,11 @@ function populateCharacterGrid(query) {
             : online.role === 'guest' ? 'p2'
               : lastCursorPlayer;
           cursorIndices[player] = index;
+          if (gameMode === 'one-player' && player === 'p2' &&
+              cpuSlots[activeCpuSlot]) {
+            cpuSlots[activeCpuSlot].fighterId = id;
+            renderCpuRoster();
+          }
           playerLocked[player] = false;
           lastCursorPlayer = player;
           updateCharacterSelectUI();
@@ -1905,12 +2319,18 @@ function updateCharacterSelectUI() {
     const id = card.dataset.characterId;
     if (!id) continue;
     const p1Cursor = id === visibleCharacterIds[cursorIndices.p1];
-    const p2Cursor = id === visibleCharacterIds[cursorIndices.p2];
+    const p2Cursor = id === visibleCharacterIds[cursorIndices.p2] ||
+      (gameMode === 'one-player' && cpuSlots.some((slot) => slot.fighterId === id));
     card.dataset.p1Cursor = String(p1Cursor);
     card.dataset.p2Cursor = String(p2Cursor);
     card.querySelector('.cursor-tag.p1').hidden = !p1Cursor;
     const p2Tag = card.querySelector('.cursor-tag.p2');
-    p2Tag.textContent = gameMode === 'one-player' ? 'CPU' : 'P2';
+    if (gameMode === 'one-player') {
+      const cpuIndex = cpuSlots.findIndex((slot) => slot.fighterId === id);
+      p2Tag.textContent = cpuIndex >= 0 ? `CPU${cpuIndex + 1}` : 'CPU';
+    } else {
+      p2Tag.textContent = 'P2';
+    }
     p2Tag.hidden = !p2Cursor;
   }
 
@@ -1921,24 +2341,26 @@ function updateCharacterSelectUI() {
     ? `${gameMode === 'online-guest' ? 'REMOTE · ' : ''}${selectedP1.glyph || ''} ${selectedP1.name}${playerLocked.p1 ? ' — READY' : ''}`.trim()
     : 'No fighter selected';
   p2SelectionTitle.textContent = gameMode === 'one-player'
-    ? 'CPU OPPONENT'
+    ? 'CPU OPPONENTS'
     : gameMode === 'online-host'
       ? 'PLAYER 2 · OPPONENT'
       : gameMode === 'online-guest'
         ? 'PLAYER 2 · YOU'
         : 'PLAYER 2';
   p2SelectionHelp.textContent = gameMode === 'one-player'
-    ? 'Choose the CPU fighter with IJKL or the button; its move-aware AI uses attacks and projectiles.'
+    ? 'Select the active CPU slot, choose its fighter, and set its behavior. Add or remove CPUs below.'
     : gameMode === 'online-host'
       ? 'Your opponent chooses this fighter after joining your room.'
       : gameMode === 'online-guest'
         ? 'IJKL / arrows move · I aim up · Right Shift jump · O lock · P unlock'
         : 'IJKL / arrows move · I aim up · Right Shift jump · O lock · P unlock';
   p2SelectionStatus.textContent = selectedP2
-    ? `${gameMode === 'one-player' ? '🤖 CPU · ' : gameMode === 'online-host' ? 'REMOTE · ' : ''}${selectedP2.glyph || ''} ${selectedP2.name}${(gameMode === 'two-player' || gameMode === 'online-host' || gameMode === 'online-guest') && playerLocked.p2 ? ' — READY' : ''}`.trim()
+    ? `${gameMode === 'one-player' ? `🤖 ${cpuSlots.length} CPU opponent${cpuSlots.length === 1 ? '' : 's'} · ` : gameMode === 'online-host' ? 'REMOTE · ' : ''}${selectedP2.glyph || ''} ${selectedP2.name}${(gameMode === 'two-player' || gameMode === 'online-host' || gameMode === 'online-guest') && playerLocked.p2 ? ' — READY' : ''}`.trim()
     : 'No fighter selected';
   lockP2.hidden = gameMode === 'one-player';
   selectCpuFighter.hidden = gameMode !== 'one-player';
+  cpuRosterControl.hidden = gameMode !== 'one-player';
+  if (gameMode === 'one-player') renderCpuRoster();
   lockP1.disabled = gameMode === 'online-guest';
   lockP2.disabled = gameMode === 'online-host';
   lockP1.textContent = playerLocked.p1 ? 'Unlock (G)' : 'Lock In (F)';
@@ -1947,7 +2369,7 @@ function updateCharacterSelectUI() {
   lockP2.setAttribute('aria-pressed', String(playerLocked.p2));
   startMatch.disabled = !canEnterStageSelect();
   selectSubtitle.textContent = gameMode === 'one-player'
-    ? 'Choose your fighter and a CPU opponent, lock in your pick, then start the match.'
+    ? 'Choose your fighter, your first CPU, and how many CPU opponents to battle.'
     : gameMode === 'online-host'
       ? 'Choose Player 1. Your opponent chooses Player 2; then you select the stage.'
       : gameMode === 'online-guest'
@@ -2107,8 +2529,8 @@ function showWinScreen(winner, playerNumber) {
       }
     });
   }
-  winnerPlayer.textContent = gameMode === 'one-player' && playerNumber === 2
-    ? 'CPU WINS'
+  winnerPlayer.textContent = gameMode === 'one-player' && playerNumber > 1
+    ? `CPU ${playerNumber - 1} WINS`
     : `PLAYER ${playerNumber} WINS`;
   winnerName.textContent = character.name;
   winnerAvatar.textContent = character.glyph || '✦';
@@ -2140,15 +2562,20 @@ btnAudio.addEventListener('click', () => {
 function updateStockUI() {
   stocks1.innerHTML = p1 ? stockIcons(p1) : '';
   stocks2.innerHTML = p2 ? stockIcons(p2) : '';
-  const onlineMatch = online.role === 'host' || online.role === 'guest';
-  multiplayerHud.replaceChildren(...(onlineMatch ? fighters : []).map((fighter, index) => {
+  const rosterHud = online.role === 'host' || online.role === 'guest' ||
+    (gameMode === 'one-player' && fighters.length > 2);
+  multiplayerHud.replaceChildren(...(rosterHud ? fighters : []).map((fighter, index) => {
     const card = document.createElement('div');
     card.className = 'multiplayer-player';
     card.classList.toggle('is-eliminated', fighter.action === 'eliminated');
 
     const title = document.createElement('span');
     title.className = 'multiplayer-player-name';
-    title.textContent = `P${index + 1} ${fighter.playerName || CHARACTERS[fighter.char].name}`;
+    title.textContent = fighter.playerName
+      ? `P${index + 1} ${fighter.playerName}`
+      : gameMode === 'one-player' && index > 0
+        ? `CPU ${index} ${CHARACTERS[fighter.char].name}`
+        : `P${index + 1} ${CHARACTERS[fighter.char].name}`;
 
     const damage = document.createElement('span');
     damage.className = 'multiplayer-player-damage';
@@ -2385,7 +2812,6 @@ function executeExtraSpecial(p, dir, character) {
 }
 
 function executeSpecial(p, dir) {
-  playSound('swing');
   const fighter = CHARACTERS[p.char];
   if (fighter.combatKit === 'sam') {
     if (dir === 'neutral') {
@@ -2487,11 +2913,10 @@ function executeSpecial(p, dir) {
         projectileAngle: 0,
         projectileSpeed: 9,
         projectileRadius: 11,
-        projectileLife: 170
+        projectileLife: 250
       };
     }
     if (dir === 'side') {
-      p.vx = p.facing * 12;
       return {
         anim: 'space-dragon-comet-snatch',
         kind: 'special',
@@ -2501,9 +2926,10 @@ function executeSpecial(p, dir) {
         active: 10,
         endlag: 25,
         dmg: 2,
-        kbx: 11,
-        kby: 5,
-        reach: 132,
+        kbx: 7,
+        kby: 9,
+        reach: 50,
+        lungeSpeed: 150,
         color: fighter.accent,
         carryTarget: true
       };
@@ -2539,7 +2965,7 @@ function executeSpecial(p, dir) {
       dmg: 12,
       kbx: 8,
       kby: -7,
-      reach: 112,
+      reach: 237,
       color: fighter.accent
     };
   }
@@ -2774,7 +3200,6 @@ function executeSpecial(p, dir) {
 }
 
 function executeNormal(p, dir) {
-  playSound('swing');
   const character = CHARACTERS[p.char];
   if (character.combatKit === 'sam') {
     if (dir === 'up') return { anim: 'sam-cannon-uppercut', move: dir, startup: 4, active: 7, endlag: 12, dmg: 7, kbx: 3, kby: 10, reach: 78, color: character.accent };
@@ -2892,6 +3317,7 @@ function executeNormal(p, dir) {
 }
 
 function prepareDirectionalAttack(p, dir, attack, isSpecial) {
+  attack.kind = isSpecial ? 'special' : attack.kind || 'normal';
   attack.move = dir;
   if (attack.isProjectile) {
     if (attack.specialType !== 'gyro') {
@@ -2912,11 +3338,22 @@ function prepareDirectionalAttack(p, dir, attack, isSpecial) {
 
   const reach = attack.reach || 64;
   if (dir === 'up') {
-    attack.hitbox = { x: 56, y: 112, offsetX: p.facing * 8, offsetY: 38 };
+    attack.hitbox = {
+      x: isSpecial ? 48 : 44,
+      y: isSpecial ? 96 : 84,
+      offsetX: p.facing * 8,
+      offsetY: 38
+    };
     attack.kby = Math.max(attack.kby || 0, isSpecial ? 10 : 8);
     if (isSpecial) p.vy = Math.max(p.vy, 7);
   } else if (dir === 'down') {
-    attack.hitbox = { x: Math.max(58, reach), y: 54, offsetX: p.facing * 8, offsetY: -28 };
+    const isSpaceDragonStomp = attack.anim === 'space-dragon-stardust-stomp';
+    attack.hitbox = {
+      x: Math.max(58, reach),
+      y: isSpaceDragonStomp ? 96 : 54,
+      offsetX: p.facing * 8,
+      offsetY: isSpaceDragonStomp ? -100 : -28
+    };
     if (!p.onGround) {
       p.vy = Math.min(p.vy, -6);
       attack.kby = Math.min(attack.kby || 0, -7);
@@ -2927,7 +3364,8 @@ function prepareDirectionalAttack(p, dir, attack, isSpecial) {
   } else if (dir === 'side') {
     attack.hitbox = { x: Math.max(68, reach), y: 62, offsetX: p.facing * (reach * 0.38), offsetY: 0 };
     attack.kbx = Math.max(attack.kbx || 0, isSpecial ? 8 : 6);
-    p.vx = p.facing * Math.max(Math.abs(p.vx) * 0.75, isSpecial ? 4.5 : 2.2);
+    p.vx = p.facing * (attack.lungeSpeed ||
+      Math.max(Math.abs(p.vx) * 0.75, isSpecial ? 4.5 : 2.2));
   } else {
     attack.hitbox = { x: Math.min(74, Math.max(48, reach)), y: 58, offsetX: p.facing * 20, offsetY: 0 };
   }
@@ -3010,11 +3448,13 @@ function getCpuRecoveryInput(fighter) {
   const platforms = [...selectedStage.platforms, selectedStage.ground];
   const dim = getFighterDim(fighter);
   const lowestSurface = Math.min(...platforms.map((platform) => platform.y));
-  if (fighter.onGround ||
-      (fighter.y >= lowestSurface - 50 && fighter.x >= -50 &&
-       fighter.x + dim.w <= ARENA_W + 50)) return null;
-
   const centerX = fighter.x + dim.w / 2;
+  const stageLeft = Math.min(...platforms.map((platform) => platform.x));
+  const stageRight = Math.max(...platforms.map((platform) => platform.x + platform.w));
+  const outsideStage = centerX < stageLeft - 40 || centerX > stageRight + 40 ||
+    fighter.y < lowestSurface - 50;
+  if (fighter.onGround || !outsideStage) return null;
+
   const target = platforms
     .map((platform) => {
       const targetX = Math.max(
@@ -3024,7 +3464,7 @@ function getCpuRecoveryInput(fighter) {
       return {
         x: targetX,
         y: platform.y,
-        score: Math.abs(targetX - centerX) + Math.abs(platform.y - fighter.y) * 0.35
+        score: Math.abs(targetX - centerX) + Math.abs(platform.y - fighter.y) * 0.45
       };
     })
     .sort((a, b) => a.score - b.score)[0];
@@ -3034,11 +3474,51 @@ function getCpuRecoveryInput(fighter) {
   if (target.x < centerX - 10) recovery.j = true;
   else if (target.x > centerX + 10) recovery.l = true;
   if (target.y > fighter.y + 20 && fighter.jumpsLeft > 0) recovery.jump = true;
+  else if (target.y > fighter.y + 20 && fighter.vy <= 1 && !fighter.upSpecialUsed) {
+    recovery.i = true;
+    recovery.p = true;
+  }
   return recovery;
 }
 
+function getCpuTraversalInput(fighter, opponent, isP1 = false) {
+  if (!fighter.onGround) return null;
+  const platforms = [...selectedStage.platforms, selectedStage.ground];
+  const findSupport = (target) => {
+    if (!target.onGround) return null;
+    const dim = getFighterDim(target);
+    return platforms.find((platform) =>
+      Math.abs(target.y - platform.y) < 2 &&
+      target.x + dim.w > platform.x &&
+      target.x < platform.x + platform.w
+    );
+  };
+  const support = findSupport(fighter);
+  const targetSupport = findSupport(opponent);
+  if (!support || support === targetSupport) return null;
+
+  const fighterDim = getFighterDim(fighter);
+  const opponentDim = getFighterDim(opponent);
+  const fighterCenter = fighter.x + fighterDim.w / 2;
+  const targetCenter = opponent.x + opponentDim.w / 2;
+  const targetY = targetSupport?.y ?? opponent.y;
+  const input = {};
+  if (targetCenter < fighterCenter - 36) input[isP1 ? 'a' : 'j'] = true;
+  else if (targetCenter > fighterCenter + 36) input[isP1 ? 'd' : 'l'] = true;
+
+  const targetIsDirectlyBelow = targetSupport && targetY < support.y - 35 &&
+    fighterCenter >= targetSupport.x && fighterCenter <= targetSupport.x + targetSupport.w;
+  if (targetIsDirectlyBelow && !targetSupport.solid && !fighter.downLock) {
+    input[isP1 ? 's' : 'k'] = true;
+  } else if (fighter.jumpsLeft > 0 && !fighter.jumpLock &&
+      (targetY > fighter.y + 35 || targetSupport !== support)) {
+    input[isP1 ? 'space' : 'jump'] = true;
+  }
+  return input;
+}
+
 function constrainCpuMovement(fighter, input) {
-  if (!fighter.onGround) return;
+  if (!fighter.onGround || input.jump) return;
   const direction = input.j ? -1 : input.l ? 1 : 0;
   if (!direction) return;
 
@@ -3061,9 +3541,32 @@ function constrainCpuMovement(fighter, input) {
   }
 }
 
+function getCpuTarget(fighter) {
+  const fighterDim = getFighterDim(fighter);
+  const fighterCenterX = fighter.x + fighterDim.w / 2;
+  const fighterCenterY = fighter.y + fighterDim.h / 2;
+  let closestTarget = null;
+  let closestDistance = Infinity;
+
+  for (const target of fighters) {
+    if (target === fighter || target.action === 'eliminated') continue;
+    const targetDim = getFighterDim(target);
+    const dx = target.x + targetDim.w / 2 - fighterCenterX;
+    const dy = target.y + targetDim.h / 2 - fighterCenterY;
+    const distance = Math.hypot(dx, dy * 0.75);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestTarget = target;
+    }
+  }
+  return closestTarget;
+}
+
 function chooseCpuInput(fighter, opponent, frame, isP1 = false) {
   const recoveryInput = getCpuRecoveryInput(fighter);
   if (recoveryInput) return recoveryInput;
+  const traversalInput = getCpuTraversalInput(fighter, opponent, isP1);
+  if (traversalInput) return traversalInput;
 
   const dx = opponent.x - fighter.x;
   const toward = dx >= 0 ? 1 : -1;
@@ -3073,6 +3576,7 @@ function chooseCpuInput(fighter, opponent, frame, isP1 = false) {
     fighter.y - CHARACTERS[fighter.char].height / 2
   );
   const character = CHARACTERS[fighter.char];
+  const personality = fighter.cpuPersonality || 0;
   const keysForFighter = {};
   if (fighter.action === 'idle') fighter.facing = toward;
 
@@ -3115,6 +3619,9 @@ function chooseCpuInput(fighter, opponent, frame, isP1 = false) {
           (damage * 1.3 + launch + getHitstunFrames(attack) * 0.08) /
           (5 + (attack.startup || 0) + (attack.endlag || 0) * 0.42 + (attack.active || 0) * 0.18)
         ) * probability;
+        if (personality === 1) value *= attack.isProjectile ? 0.82 : 1.18;
+        else if (personality === 2) value *= attack.isProjectile ? 1.25 : 0.86;
+        else if (personality === 3) value *= choice.direction === 'up' || choice.direction === 'side' ? 1.16 : 0.94;
         if (attack.isRest && opponent.percent >= 28) {
           value += probability * Math.min(6, (opponent.percent - 20) * 0.1);
         }
@@ -3140,7 +3647,10 @@ function chooseCpuInput(fighter, opponent, frame, isP1 = false) {
       return keysForFighter;
     }
   }
-  const preferredGap = character.id === 'jigglypuff' ? 58 : ranged ? 185 : 68;
+  const preferredGap = personality === 1 ? 48
+    : personality === 2 ? 220
+      : personality === 3 ? 100
+        : character.id === 'jigglypuff' ? 58 : ranged ? 185 : 68;
   if (distance > preferredGap + 26) {
     keysForFighter[isP1 ? (toward > 0 ? 'd' : 'a') : (toward > 0 ? 'l' : 'j')] = true;
   } else if (distance < preferredGap - 38 && distance > 40) {
@@ -3155,25 +3665,26 @@ function handleInput(p, isP1, inputState = keys) {
   const universalOnlineControls = online.role === 'host' || online.role === 'guest';
   const left = universalOnlineControls
     ? onlineKeys.a
-    : isP1 ? keys.a : (keys.j || keys.arrowleft);
+    : isP1 ? inputState.a : (inputState.j || inputState.arrowleft);
   const right = universalOnlineControls
     ? onlineKeys.d
-    : isP1 ? keys.d : (keys.l || keys.arrowright);
+    : isP1 ? inputState.d : (inputState.l || inputState.arrowright);
   const up = universalOnlineControls
     ? onlineKeys.w
-    : isP1 ? keys.w : (keys.i || keys.arrowup);
+    : isP1 ? inputState.w : (inputState.i || inputState.arrowup);
   const jump = universalOnlineControls
     ? onlineKeys.space
-    : isP1 ? keys.space : keys.rshift || keys.jump;
+    : isP1 ? inputState.space : inputState.rshift || inputState.jump;
   const down = universalOnlineControls
     ? onlineKeys.s
-    : isP1 ? keys.s : (keys.k || keys.arrowdown);
+    : isP1 ? inputState.s : (inputState.k || inputState.arrowdown);
   const atk = universalOnlineControls
     ? onlineKeys.f
-    : isP1 ? keys.f : (keys.o || keys['1'] || keys.numpad1);
+    : isP1 ? inputState.f : (inputState.o || inputState['1'] || inputState.numpad1);
   const spc = universalOnlineControls
     ? onlineKeys.g
-    : isP1 ? keys.g : (keys.p || keys['2'] || keys.numpad2);
+    : isP1 ? inputState.g : (inputState.p || inputState['2'] || inputState.numpad2);
+  if (!down) p.downLock = false;
 
   if (p.action === 'grabbed') {
     const mashKeys = universalOnlineControls || isP1
@@ -3182,7 +3693,7 @@ function handleInput(p, isP1, inputState = keys) {
           'rshift', 'jump', 'o', 'p', '1', 'numpad1', '2', 'numpad2'];
     let newMashPress = false;
     for (const key of mashKeys) {
-      const pressed = universalOnlineControls ? onlineKeys[key] : keys[key];
+      const pressed = onlineKeys[key];
       if (pressed && !p.grabMashInputs[key]) newMashPress = true;
       p.grabMashInputs[key] = Boolean(pressed);
     }
@@ -3210,6 +3721,21 @@ function handleInput(p, isP1, inputState = keys) {
     p.vx *= 0.82;
   } else {
     p.vx *= 0.97;
+  }
+
+  if (down && !p.downLock) {
+    p.downLock = true;
+    const dropThrough = p.onGround && selectedStage.platforms.some((platform) =>
+      !platform.solid &&
+      Math.abs(p.y - platform.y) <= 2 &&
+      p.x + getFighterDim(p).w > platform.x && p.x < platform.x + platform.w
+    );
+    if (dropThrough) {
+      p.dropThroughTimer = 24;
+      p.vy = Math.min(p.vy, -2);
+      p.onGround = false;
+      playSound('drop');
+    }
   }
 
   if (jump && p.jumpsLeft > 0 && !p.jumpLock) {
@@ -3279,6 +3805,7 @@ function handleInput(p, isP1, inputState = keys) {
       p.attackLock = true;
       return;
     }
+    playActionSound(p.attack);
     if (p.attack.isProjectile) p.projectileCooldown = 38;
     p.action = 'startup';
     p.attackFrame = p.attack.startup;
@@ -3296,6 +3823,7 @@ function handleInput(p, isP1, inputState = keys) {
         p.smashCharging = true;
         p.smashChargeFrames = 0;
         p.attackLock = true;
+        playSound('charge');
         return;
       }
       const attack = executeNormal(p, dir);
@@ -3311,6 +3839,7 @@ function handleInput(p, isP1, inputState = keys) {
         p.attackLock = true;
         return;
       }
+      playActionSound(p.attack);
       if (p.attack.isProjectile) p.projectileCooldown = 38;
       p.action = 'startup';
       p.attackFrame = p.attack.startup;
@@ -3319,6 +3848,9 @@ function handleInput(p, isP1, inputState = keys) {
     } else if (spc && !p.specialLock) {
       if (CHARACTERS[p.char].combatKit === 'sam' && dir === 'neutral' && !p.storedCharge) {
         p.chargeFrames = 1;
+        p.specialLock = true;
+        playSound('charge');
+      } else if (dir === 'up' && !p.onGround && p.upSpecialUsed) {
         p.specialLock = true;
       } else {
         const previousVelocity = { vx: p.vx, vy: p.vy };
@@ -3331,11 +3863,13 @@ function handleInput(p, isP1, inputState = keys) {
         }
         if (CHARACTERS[p.char].combatKit === 'sam' && dir === 'neutral') p.storedCharge = 0;
         if (attack.isProjectile) p.projectileCooldown = 38;
+        if (dir === 'up' && !p.onGround) p.upSpecialUsed = true;
         p.attack = attack;
         p.action = 'startup';
         p.attackFrame = p.attack.startup;
         p.hasHit = false;
         p.specialLock = true;
+        playActionSound(p.attack);
       }
     }
   }
@@ -3369,8 +3903,8 @@ function releaseGrapple(p, target) {
   const scale = 0.55 + (target.percent / 100) * 0.65;
   const damage = 9 + Math.min(7, Math.floor(p.grabTicks / 8));
   target.percent += damage;
-  target.vx = p.facing * (14 + Math.min(4, p.grabTicks / 20)) * scale / target.weight;
-  target.vy = (7 + Math.min(3, p.grabTicks / 30)) * scale / target.weight;
+  target.vx = p.facing * (9 + Math.min(3, p.grabTicks / 20)) * scale / target.weight;
+  target.vy = (12 + Math.min(4, p.grabTicks / 30)) * scale / target.weight;
   target.grabbedBy = false;
   target.grabbedById = null;
   target.grabEscape = 0;
@@ -3385,7 +3919,7 @@ function releaseGrapple(p, target) {
   p.hasHit = false;
   p.vx *= 0.4;
   p.specialLock = true;
-  playSound('hit');
+  playSound('throw');
   spawnVFX(target.x + getFighterDim(target).w / 2, target.y + getFighterDim(target).h / 2, 'burst', CHARACTERS[p.char].accent, 32);
 }
 
@@ -3409,7 +3943,7 @@ function escapeGrapple(p, target) {
   p.attackFrame = 0;
   p.hasHit = false;
   p.specialLock = true;
-  playSound('hit');
+  playSound('escape');
   spawnVFX(target.x + getFighterDim(target).w / 2, target.y + getFighterDim(target).h / 2, 'ring', CHARACTERS[target.char].accent, 24);
 }
 
@@ -3482,9 +4016,16 @@ function updateGrapple(p) {
   target.grabbedBy = true;
   p.grabTicks++;
   const carrySpeed = 3.2;
-  const ground = selectedStage.ground;
   const nextX = p.x + p.facing * carrySpeed;
-  if (nextX < ground.x || nextX + pDim.w > ground.x + ground.w) {
+  const support = [...selectedStage.platforms, selectedStage.ground].find((platform) =>
+    Math.abs(p.y - platform.y) <= 2 &&
+    p.x + pDim.w > platform.x &&
+    p.x < platform.x + platform.w
+  );
+  const leavesSupport = support &&
+    (nextX < support.x || nextX + pDim.w > support.x + support.w);
+  const leavesArena = nextX < 0 || nextX + pDim.w > ARENA_W;
+  if (leavesSupport || leavesArena) {
     p.vx = 0;
     releaseGrapple(p, target);
     return;
@@ -3494,7 +4035,37 @@ function updateGrapple(p) {
   if (p.grabTicks % 10 === 0) target.percent += 1.2;
 }
 
+function bounceFighterFromSolid(p, surface, impactVelocity) {
+  if (p.action !== 'hitstun' || (p.bounceCooldown || 0) > 0) return;
+  if (surface === 'top') {
+    if (impactVelocity < -2) {
+      p.bounceCooldown = 5;
+      p.vy = Math.max(3, -impactVelocity * 0.48);
+      p.vx *= 0.72;
+    }
+  } else if (surface === 'bottom') {
+    if (impactVelocity > 2) {
+      p.bounceCooldown = 5;
+      p.vy = -Math.max(3, impactVelocity * 0.38);
+      p.vx *= 0.72;
+    }
+  } else if (surface === 'left') {
+    if (impactVelocity > 2) {
+      p.bounceCooldown = 5;
+      p.vx = -impactVelocity * 0.48;
+      p.vy *= 0.72;
+    }
+  } else if (surface === 'right') {
+    if (impactVelocity < -2) {
+      p.bounceCooldown = 5;
+      p.vx = -impactVelocity * 0.48;
+      p.vy *= 0.72;
+    }
+  }
+}
+
 function updatePhysics(p) {
+  if ((p.bounceCooldown || 0) > 0) p.bounceCooldown--;
   if (p.guard > 0 && --p.guard === 0) p.guardCounterDamage = 0;
   if (p.powerBoost > 0) p.powerBoost--;
   // Hitstun timer decrement - ensures fighters never get permanently stuck!
@@ -3515,30 +4086,100 @@ function updatePhysics(p) {
   }
   if (p.action === 'eliminated') return;
 
+  const wasGrounded = p.onGround;
+  const previousX = p.x;
+  const previousVx = p.vx;
+  const previousY = p.y;
+  const previousVy = p.vy;
   p.x += p.vx;
   p.y += p.vy;
   p.vy -= p.gravity;
+  const droppingThrough = p.dropThroughTimer > 0;
+  if (droppingThrough) p.dropThroughTimer--;
 
   const dim = getFighterDim(p);
   let grounded = false;
 
   const ground = selectedStage.ground;
-  if (p.x + dim.w > ground.x && p.x < ground.x + ground.w && p.y <= ground.y && p.y > ground.y - 24 && p.vy <= 0) {
+  const groundTop = ground.y - GROUND_THICKNESS;
+  const overlapsGroundX = p.x + dim.w > ground.x && p.x < ground.x + ground.w;
+  if (overlapsGroundX && previousY >= ground.y && p.y <= ground.y && previousVy <= 0) {
     p.y = ground.y;
-    p.vy = 0;
+    bounceFighterFromSolid(p, 'top', previousVy);
+    if (p.action !== 'hitstun') p.vy = 0;
     grounded = true;
+  } else if (overlapsGroundX && previousY + dim.h <= groundTop &&
+      p.y + dim.h >= groundTop && previousVy > 0) {
+    p.y = groundTop - dim.h;
+    bounceFighterFromSolid(p, 'bottom', previousVy);
+    if (p.action !== 'hitstun') p.vy = 0;
+  } else {
+    const overlapsGroundY = p.y < ground.y && p.y + dim.h > groundTop;
+    if (overlapsGroundY && previousX + dim.w <= ground.x && p.x + dim.w > ground.x) {
+      p.x = ground.x - dim.w;
+      bounceFighterFromSolid(p, 'left', previousVx);
+      if (p.action !== 'hitstun') p.vx = 0;
+    } else if (overlapsGroundY && previousX >= ground.x + ground.w && p.x < ground.x + ground.w) {
+      p.x = ground.x + ground.w;
+      bounceFighterFromSolid(p, 'right', previousVx);
+      if (p.action !== 'hitstun') p.vx = 0;
+    } else if (overlapsGroundX && overlapsGroundY) {
+      const penetrations = [
+        { amount: p.y + dim.h - groundTop, resolve: () => { p.y = groundTop - dim.h; bounceFighterFromSolid(p, 'bottom', previousVy); } },
+        { amount: ground.y - p.y, resolve: () => { p.y = ground.y; grounded = true; bounceFighterFromSolid(p, 'top', previousVy); } },
+        { amount: p.x + dim.w - ground.x, resolve: () => { p.x = ground.x - dim.w; bounceFighterFromSolid(p, 'left', previousVx); } },
+        { amount: ground.x + ground.w - p.x, resolve: () => { p.x = ground.x + ground.w; bounceFighterFromSolid(p, 'right', previousVx); } }
+      ];
+      penetrations.sort((a, b) => a.amount - b.amount);
+      penetrations[0].resolve();
+    }
   }
 
   for (const plat of selectedStage.platforms) {
-    if (p.x + dim.w > plat.x && p.x < plat.x + plat.w && p.y <= plat.y && p.y > plat.y - 20 && p.vy <= 0) {
-      p.y = plat.y;
-      p.vy = 0;
-      grounded = true;
+    const previousRight = previousX + dim.w;
+    const currentRight = p.x + dim.w;
+    const platformBottom = plat.y - plat.h;
+    const overlapsX = currentRight > plat.x && p.x < plat.x + plat.w;
+
+    if (plat.solid) {
+      if (overlapsX && previousY >= plat.y &&
+          p.y <= plat.y && previousVy <= 0) {
+        p.y = plat.y;
+        bounceFighterFromSolid(p, 'top', previousVy);
+        if (p.action !== 'hitstun') p.vy = 0;
+        grounded = true;
+      } else if (overlapsX && previousY + dim.h <= platformBottom &&
+          p.y + dim.h >= platformBottom && previousVy > 0) {
+        p.y = platformBottom - dim.h;
+        bounceFighterFromSolid(p, 'bottom', previousVy);
+        if (p.action !== 'hitstun') p.vy = 0;
+      } else if (p.y < plat.y && p.y + dim.h > platformBottom) {
+        if (previousRight <= plat.x && currentRight > plat.x) {
+          p.x = plat.x - dim.w;
+          bounceFighterFromSolid(p, 'left', previousVx);
+          if (p.action !== 'hitstun') p.vx = 0;
+        } else if (previousX >= plat.x + plat.w && p.x < plat.x + plat.w) {
+          p.x = plat.x + plat.w;
+          bounceFighterFromSolid(p, 'right', previousVx);
+          if (p.action !== 'hitstun') p.vx = 0;
+        }
+      }
+    } else if (!droppingThrough && overlapsX) {
+      if (previousY >= plat.y && p.y <= plat.y && previousVy <= 0) {
+        p.y = plat.y;
+        p.vy = 0;
+        grounded = true;
+      }
     }
   }
 
   p.onGround = grounded;
-  if (grounded) p.jumpsLeft = CHARACTERS[p.char].jumps;
+  if (grounded) {
+    if (!wasGrounded && previousVy < -1) playSound('land');
+    p.jumpsLeft = CHARACTERS[p.char].jumps;
+    p.upSpecialUsed = false;
+    p.dropThroughTimer = 0;
+  }
   if (p.invincible > 0) p.invincible--;
 }
 
@@ -3600,10 +4241,10 @@ function handleCombat(p, opponents) {
                 applyHitstun(p, 8 + counterDamage);
               }
               spawnVFX(opp.x + oDim.w / 2, opp.y + oDim.h / 2, 'ring', CHARACTERS[opp.char].accent, 32);
-              playSound('hit');
+              playSound('block');
             } else if (atk.isSing) {
               applyHitstun(opp, atk.hitstun);
-              playSound('hit');
+              playSound('grab');
               spawnVFX(opp.x + 20, opp.y + 30, 'ring', '#38bdf8', 32);
             } else if (atk.isRest) {
               opp.percent += atk.dmg;
@@ -3708,7 +4349,7 @@ function launchProjectile(fighter, attack) {
       fighter.hasGyro = false;
     }
   }
-  playTone(680, 'triangle', 0.12, 0.1);
+  playSound('projectile');
 }
 
 function removeProjectile(index) {
@@ -3780,7 +4421,7 @@ function tryPickupGyro(projectile, picker = null) {
   closestFighter.gyroActive = false;
   removeProjectile(projectiles.indexOf(projectile));
   spawnVFX(projectile.x, projectile.y, 'ring', '#67e8f9', 20);
-  playSound('jump');
+  playSound('pickup');
   return true;
 }
 
@@ -3804,11 +4445,57 @@ function tryPickupNearbyGyro(fighter) {
   return closest ? tryPickupGyro(closest, fighter) : false;
 }
 
+function segmentIntersectsRect(x0, y0, x1, y1, left, bottom, right, top) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  let entry = 0;
+  let exit = 1;
+  for (const [origin, delta, min, max] of [
+    [x0, dx, left, right],
+    [y0, dy, bottom, top]
+  ]) {
+    if (delta === 0) {
+      if (origin < min || origin > max) return false;
+      continue;
+    }
+    const first = (min - origin) / delta;
+    const second = (max - origin) / delta;
+    entry = Math.max(entry, Math.min(first, second));
+    exit = Math.min(exit, Math.max(first, second));
+    if (entry > exit) return false;
+  }
+  return true;
+}
+
+function projectileHitsPlatform(projectile, previousX, previousY, platform) {
+  const radius = projectile.radius;
+  const platformBottom = platform.y - (platform.h || GROUND_THICKNESS);
+  if (platform.solid) {
+    return segmentIntersectsRect(
+      previousX, previousY, projectile.x, projectile.y,
+      platform.x - radius, platformBottom - radius,
+      platform.x + platform.w + radius, platform.y + radius
+    );
+  }
+  if (projectile.y >= previousY) return false;
+  const surfaceY = platform.y + radius;
+  if (previousY < surfaceY || projectile.y > surfaceY) return false;
+  const progress = (previousY - surfaceY) / (previousY - projectile.y);
+  const impactX = previousX + (projectile.x - previousX) * progress;
+  return impactX + radius > platform.x &&
+    impactX - radius < platform.x + platform.w;
+}
+
 function updateProjectiles() {
+  const platforms = [
+    ...selectedStage.platforms,
+    { ...selectedStage.ground, h: GROUND_THICKNESS, solid: true }
+  ];
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const projectile = projectiles[i];
     if (projectile.hitCooldown > 0) projectile.hitCooldown--;
     if (projectile.hitByAttackCooldown > 0) projectile.hitByAttackCooldown--;
+    const previousX = projectile.x;
     const previousY = projectile.y;
     if (projectile.isHoming) {
       const target = fighters
@@ -3830,7 +4517,6 @@ function updateProjectiles() {
       projectile.vy = Math.sin(nextAngle) * projectile.homingSpeed;
     }
     if (projectile.isGyro && projectile.gyroGrounded) {
-      const platforms = [...selectedStage.platforms, selectedStage.ground];
       const supported = platforms.some((platform) =>
         Math.abs(projectile.y - (platform.y + projectile.radius)) < 1 &&
         projectile.x >= platform.x &&
@@ -3853,13 +4539,20 @@ function updateProjectiles() {
     projectile.rotation += projectile.rotationSpeed;
     projectile.life--;
 
+    if (!projectile.isGyro &&
+        platforms.some((platform) =>
+          projectileHitsPlatform(projectile, previousX, previousY, platform))) {
+      removeProjectile(i);
+      continue;
+    }
+
     if (projectile.isGyro && !projectile.gyroGrounded && projectile.vy <= 0) {
-      const platforms = [...selectedStage.platforms, selectedStage.ground];
       for (const platform of platforms) {
-        const crossedSurface = previousY >= platform.y + projectile.radius &&
-          projectile.y <= platform.y + projectile.radius;
+        const surfaceY = platform.y + projectile.radius;
+        const crossedSurface = previousY >= surfaceY &&
+            projectile.y <= surfaceY;
         if (crossedSurface && projectile.x >= platform.x && projectile.x <= platform.x + platform.w) {
-          projectile.y = platform.y + projectile.radius;
+          projectile.y = surfaceY;
           projectile.gyroBounces++;
           if (projectile.gyroBounces >= 3 || Math.abs(projectile.vy) < 3.5) {
             projectile.vy = 0;
@@ -3896,7 +4589,7 @@ function updateProjectiles() {
       if (target.guard > 0) {
         target.guard = 0;
         spawnVFX(targetX, targetY, 'ring', CHARACTERS[target.char].accent, 32);
-        playSound('hit');
+        playSound('block');
         if (projectile.isGyro) {
           deflectGyro(projectile, target, false);
         } else {
@@ -3933,7 +4626,9 @@ function updateProjectiles() {
 
 function checkBlastZones(p, fighterIndex) {
   if (!gameRunning || p.action === 'eliminated') return;
-  if (p.x < -100 || p.x > ARENA_W + 100 || p.y < -150 || p.y > ARENA_H + 200) {
+  const blastZones = selectedStage.blastZones;
+  if (p.x < blastZones.left || p.x > blastZones.right ||
+      p.y < blastZones.bottom || p.y > blastZones.top) {
     const grabber = fighters.find((fighter) => fighter.networkId === p.grabbedById);
     const grabbedTarget = fighters.find((fighter) => fighter.networkId === p.grabTargetId);
     if (grabber) cancelGrapple(grabber, p);
@@ -3971,6 +4666,8 @@ function checkBlastZones(p, fighterIndex) {
       p.smashCharging = false;
       p.smashChargeFrames = 0;
       p.projectileCooldown = 0;
+      p.upSpecialUsed = false;
+      p.dropThroughTimer = 0;
       p.invincible = 90;
     }
   }
@@ -5835,17 +6532,82 @@ function drawProjectiles() {
   }
 }
 
+function drawHitboxes() {
+  if (!showHitboxes) return;
+  ctx.save();
+  ctx.lineWidth = 3 / camera.zoom;
+  for (const fighter of fighters) {
+    if (fighter.action !== 'active' || !fighter.attack ||
+        fighter.attack.isProjectile || fighter.attack.isGuard) continue;
+    const dim = getFighterDim(fighter);
+    const hitbox = fighter.attack.hitbox || {
+      x: fighter.attack.isRest ? 48 : fighter.attack.reach || 82,
+      y: 82,
+      offsetX: fighter.facing * 24,
+      offsetY: 0
+    };
+    const centerX = fighter.x + dim.w / 2 + hitbox.offsetX;
+    const centerY = ARENA_H - (fighter.y + dim.h / 2 + hitbox.offsetY);
+    ctx.fillStyle = 'rgba(255, 40, 90, 0.2)';
+    ctx.strokeStyle = '#ff285a';
+    ctx.fillRect(centerX - hitbox.x, centerY - hitbox.y, hitbox.x * 2, hitbox.y * 2);
+    ctx.strokeRect(centerX - hitbox.x, centerY - hitbox.y, hitbox.x * 2, hitbox.y * 2);
+  }
+  for (const projectile of projectiles) {
+    const radius = projectile.radius;
+    const x = projectile.x - radius;
+    const y = ARENA_H - projectile.y - radius;
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.2)';
+    ctx.strokeStyle = '#22d3ee';
+    ctx.fillRect(x, y, radius * 2, radius * 2);
+    ctx.strokeRect(x, y, radius * 2, radius * 2);
+  }
+  ctx.restore();
+}
+
 function drawFighter(f) {
   ctx.save();
   const dim = getFighterDim(f);
   const screenY = ARENA_H - f.y;
-  ctx.globalAlpha = 0.2;
-  ctx.fillStyle = '#020617';
+  const centerX = f.x + dim.w / 2;
+  const centerY = screenY - dim.h / 2;
+  const accent = CHARACTERS[f.char].accent;
+
+  const shadow = ctx.createRadialGradient(centerX, screenY + 2, 1, centerX, screenY + 2, dim.w * 0.72);
+  shadow.addColorStop(0, 'rgba(2, 6, 23, 0.42)');
+  shadow.addColorStop(1, 'rgba(2, 6, 23, 0)');
+  ctx.fillStyle = shadow;
   ctx.beginPath();
-  ctx.ellipse(f.x + dim.w / 2, screenY + 2, dim.w * 0.48, 7 + dim.w * 0.04, 0, 0, Math.PI * 2);
+  ctx.ellipse(centerX, screenY + 2, dim.w * 0.72, 12 + dim.w * 0.08, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.translate(f.x + dim.w / 2, screenY - dim.h / 2);
+
+  if (f.action === 'hitstun' && (Math.abs(f.vx) + Math.abs(f.vy) > 5)) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let streak = 3; streak > 0; streak--) {
+      ctx.globalAlpha = 0.1 + (4 - streak) * 0.055;
+      ctx.strokeStyle = streak === 1 ? '#fff' : accent;
+      ctx.lineWidth = Math.max(2, 7 - streak);
+      ctx.beginPath();
+      ctx.moveTo(centerX - f.vx * (streak + 1), centerY + f.vy * (streak + 1));
+      ctx.lineTo(centerX - f.vx * (streak + 4), centerY + f.vy * (streak + 4));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (f.action === 'active' || f.powerBoost > 0) {
+    const glow = ctx.createRadialGradient(centerX, centerY, 2, centerX, centerY, Math.max(dim.w, dim.h) * 1.15);
+    glow.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+    glow.addColorStop(0.35, 'rgba(125, 211, 252, 0.11)');
+    glow.addColorStop(1, 'rgba(125, 211, 252, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.ellipse(centerX, centerY, dim.w * 1.25, dim.h * 1.05, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.translate(centerX, centerY);
   ctx.scale(f.facing, 1);
 
   if (f.invincible > 0 && Math.floor(Date.now() / 60) % 2 === 0) {
@@ -5926,6 +6688,499 @@ function drawFighter(f) {
   }
 }
 
+function drawSeriesBackdrop(stage) {
+  let seed = stage.sceneSeed;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  const drawHorizon = (color, baseline, amplitude) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, ARENA_H);
+    ctx.lineTo(0, baseline);
+    for (let x = 0; x < ARENA_W; x += 125) {
+      ctx.quadraticCurveTo(
+        x + 62,
+        baseline - amplitude * (0.25 + random() * 0.75),
+        x + 125,
+        baseline + (random() - 0.5) * 55
+      );
+    }
+    ctx.lineTo(ARENA_W, ARENA_H);
+    ctx.closePath();
+    ctx.fill();
+  };
+  const drawWindow = (x, y, width, height, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, width, height);
+    ctx.globalAlpha *= 0.5;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x + 2, y + 2, Math.max(1, width * 0.22), height - 4);
+    ctx.globalAlpha /= 0.5;
+  };
+
+  ctx.save();
+  ctx.strokeStyle = stage.accent;
+  ctx.fillStyle = stage.sky[2];
+  ctx.lineWidth = 3;
+  ctx.globalAlpha = 0.12;
+  drawHorizon(stage.sky[2], 760, 150);
+  ctx.globalAlpha = 0.2;
+  drawHorizon(stage.sky[1], 900, 105);
+  ctx.globalAlpha = 0.32;
+
+  if (['stars', 'space'].includes(stage.theme)) {
+    for (let nebula = 0; nebula < 6; nebula++) {
+      const x = random() * ARENA_W;
+      const y = 120 + random() * 430;
+      const radius = 80 + random() * 170;
+      const glow = ctx.createRadialGradient(x, y, 4, x, y, radius);
+      glow.addColorStop(0, `${stage.accent}66`);
+      glow.addColorStop(1, `${stage.accent}00`);
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let star = 0; star < 150; star++) {
+      const x = random() * ARENA_W;
+      const y = random() * 690;
+      const radius = 1 + random() * (star % 13 === 0 ? 4 : 1.5);
+      ctx.globalAlpha = 0.25 + random() * 0.55;
+      ctx.fillStyle = star % 6 === 0 ? stage.accent : '#fff';
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      if (star % 13 === 0) {
+        ctx.strokeStyle = '#fff';
+        ctx.beginPath();
+        ctx.moveTo(x - 9, y);
+        ctx.lineTo(x + 9, y);
+        ctx.moveTo(x, y - 9);
+        ctx.lineTo(x, y + 9);
+        ctx.stroke();
+      }
+    }
+    for (let body = 0; body < 5; body++) {
+      const x = 170 + random() * 1660;
+      const y = 130 + random() * 450;
+      const radius = 28 + random() * 55;
+      const planet = ctx.createRadialGradient(x - radius * 0.35, y - radius * 0.4, 2, x, y, radius);
+      planet.addColorStop(0, '#fff');
+      planet.addColorStop(0.18, stage.accent);
+      planet.addColorStop(1, stage.sky[2]);
+      ctx.globalAlpha = 0.7;
+      ctx.fillStyle = planet;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = stage.accent;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius * 1.65, radius * 0.34, -0.24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      for (let crater = 0; crater < 4; crater++) {
+        ctx.beginPath();
+        ctx.arc(x + (random() - 0.5) * radius, y + (random() - 0.5) * radius,
+          3 + random() * 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  } else if (['forest', 'wild', 'storybook'].includes(stage.theme)) {
+    for (let tree = 0; tree < 25; tree++) {
+      const x = tree * 88 - 40 + random() * 42;
+      const base = 880 + random() * 150;
+      const height = 160 + random() * (stage.theme === 'storybook' ? 220 : 340);
+      const width = 42 + random() * 70;
+      ctx.globalAlpha = 0.32 + random() * 0.18;
+      ctx.fillStyle = tree % 2 ? stage.sky[2] : stage.sky[0];
+      ctx.fillRect(x + width * 0.38, base - height * 0.55, width * 0.24, height * 0.55);
+      for (let branch = 0; branch < 3; branch++) {
+        const branchY = base - height * (0.35 + branch * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(x + width / 2, branchY + 45);
+        ctx.lineTo(x + width / 2, branchY);
+        ctx.lineTo(x + (branch % 2 ? width * 1.45 : -width * 0.45), branchY + 38);
+        ctx.stroke();
+      }
+      for (let leaf = 0; leaf < 8; leaf++) {
+        const leafX = x + random() * width;
+        const leafY = base - height * 0.55 + random() * height * 0.6;
+        const leafRadius = 20 + random() * 35;
+        ctx.fillStyle = leaf % 2 ? stage.accent : stage.sky[1];
+        ctx.beginPath();
+        ctx.ellipse(leafX, leafY, leafRadius, leafRadius * 0.68, random(), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (stage.theme === 'storybook' && tree % 4 === 1) {
+        ctx.fillStyle = stage.accent;
+        ctx.fillRect(x + width * 0.22, base - height * 0.42, width * 0.56, height * 0.24);
+        ctx.fillStyle = stage.sky[2];
+        ctx.beginPath();
+        ctx.moveTo(x + width * 0.12, base - height * 0.42);
+        ctx.lineTo(x + width / 2, base - height * 0.62);
+        ctx.lineTo(x + width * 0.88, base - height * 0.42);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 0.7;
+    for (let firefly = 0; firefly < 42; firefly++) {
+      const x = random() * ARENA_W;
+      const y = 140 + random() * 680;
+      ctx.fillStyle = firefly % 3 ? '#fef9c3' : stage.accent;
+      ctx.shadowColor = stage.accent;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(x, y, 2 + random() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  } else if (stage.theme === 'temple') {
+    ctx.globalAlpha = 0.46;
+    ctx.fillStyle = stage.sky[0];
+    ctx.fillRect(620, 270, 760, 640);
+    ctx.fillRect(590, 235, 820, 48);
+    ctx.beginPath();
+    ctx.moveTo(570, 235);
+    ctx.lineTo(1000, 55);
+    ctx.lineTo(1430, 235);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 0.7;
+    ctx.strokeStyle = stage.accent;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(570, 235);
+    ctx.lineTo(1000, 55);
+    ctx.lineTo(1430, 235);
+    ctx.stroke();
+    ctx.globalAlpha = 0.32;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(890, 500, 220, 410);
+    ctx.beginPath();
+    ctx.arc(1000, 500, 110, Math.PI, 0);
+    ctx.fill();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = stage.sky[2];
+    for (let pillar = 0; pillar < 7; pillar++) {
+      const x = 650 + pillar * 116;
+      ctx.fillRect(x, 315, 42, 595);
+      ctx.fillRect(x - 12, 290, 66, 34);
+      ctx.fillRect(x - 18, 892, 78, 28);
+    }
+    for (let layer = 0; layer < 3; layer++) {
+      const base = 900 + layer * 55;
+      const scale = 1 - layer * 0.13;
+      ctx.globalAlpha = 0.14 + layer * 0.08;
+      ctx.fillStyle = layer === 1 ? stage.sky[1] : stage.sky[0];
+      for (let bay = 0; bay < 7; bay++) {
+        const x = 70 + bay * 295 - layer * 42;
+        const width = 185 * scale;
+        const top = 390 + (bay % 3) * 55 + layer * 28;
+        const pillarWidth = 28 * scale;
+        ctx.fillRect(x, top, pillarWidth, base - top);
+        ctx.fillRect(x + width - pillarWidth, top, pillarWidth, base - top);
+        ctx.fillRect(x - 15, top - 18, width + 30, 30);
+        ctx.fillRect(x - 25, base - 25, width + 50, 30);
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = stage.accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(x + width / 2, top + 92, width * 0.32, Math.PI, 0);
+        ctx.stroke();
+        ctx.globalAlpha = 0.14 + layer * 0.08;
+      }
+    }
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = stage.sky[2];
+    for (let stair = 0; stair < 9; stair++) {
+      const stepWidth = 190 + stair * 18;
+      const stepHeight = 24;
+      ctx.fillRect(1000 - stepWidth / 2, 790 + stair * stepHeight,
+        stepWidth, stepHeight);
+    }
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = stage.accent;
+    ctx.lineWidth = 3;
+    for (let seal = 0; seal < 5; seal++) {
+      const x = 210 + seal * 395;
+      ctx.beginPath();
+      ctx.arc(x, 650 + (seal % 2) * 24, 24 + (seal % 3) * 7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - 14, 650 + (seal % 2) * 24);
+      ctx.lineTo(x + 14, 650 + (seal % 2) * 24);
+      ctx.moveTo(x, 636 + (seal % 2) * 24);
+      ctx.lineTo(x, 664 + (seal % 2) * 24);
+      ctx.stroke();
+    }
+  } else if (['gears', 'arcane', 'ruins'].includes(stage.theme)) {
+    for (let structure = 0; structure < 11; structure++) {
+      const x = structure * 205 - 20 + random() * 75;
+      const y = 260 + random() * 230;
+      const width = 120 + random() * 110;
+      const height = 300 + random() * 300;
+      ctx.globalAlpha = 0.38;
+      ctx.fillStyle = structure % 2 ? stage.sky[2] : stage.sky[0];
+      if (stage.theme === 'ruins') {
+        ctx.fillRect(x, y, width * 0.2, height);
+        ctx.fillRect(x + width * 0.8, y, width * 0.2, height);
+        ctx.fillRect(x - 14, y - 18, width + 28, 34);
+        ctx.fillRect(x - 8, y + height - 22, width + 16, 24);
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = stage.accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(x + width / 2, y + height * 0.46, width * 0.34, Math.PI, 0);
+        ctx.stroke();
+      } else if (stage.theme === 'gears') {
+        ctx.fillRect(x, y + 60, width, height - 60);
+        ctx.fillRect(x - 18, y + 35, width + 36, 34);
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = stage.accent;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(x + width / 2, y + 80, width * 0.3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + width / 2, y + 80);
+        ctx.lineTo(x + width / 2, y + height);
+        ctx.stroke();
+      } else {
+        ctx.fillRect(x, y + 35, width, height - 35);
+        ctx.fillRect(x - 16, y + 18, width + 32, 24);
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = stage.accent;
+        ctx.lineWidth = 3;
+        for (let rune = 0; rune < 3; rune++) {
+          ctx.beginPath();
+          ctx.arc(x + width / 2, y + 100 + rune * 90, 18 + rune * 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      if (stage.theme !== 'arcane') {
+        ctx.globalAlpha = 0.52;
+        for (let seam = x + 14; seam < x + width; seam += 28) {
+          ctx.fillStyle = stage.accent;
+          ctx.fillRect(seam, y + 12, 4, 7);
+        }
+      }
+    }
+  } else if (['city', 'voxel'].includes(stage.theme)) {
+    for (let row = 0; row < 2; row++) {
+      const baseline = 890 + row * 70;
+      for (let building = 0; building < 30; building++) {
+        const x = building * 72 - 30 + random() * 30;
+        const width = 48 + random() * 72;
+        const height = (row ? 180 : 260) + random() * (row ? 240 : 380);
+        ctx.globalAlpha = row ? 0.48 : 0.28;
+        ctx.fillStyle = building % 3 ? stage.sky[2] : stage.sky[0];
+        const steps = stage.theme === 'voxel' ? 5 : 1;
+        for (let level = 0; level < steps; level++) {
+          const inset = stage.theme === 'voxel' ? Math.abs(level - 2) * 6 : 0;
+          ctx.fillRect(x + inset, baseline - height + level * 10, width - inset * 2, height / steps + 12);
+        }
+        if (stage.theme === 'voxel') {
+          ctx.strokeStyle = stage.accent;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, baseline - height, width, height);
+        }
+        for (let floor = baseline - height + 18; floor < baseline - 14; floor += 32) {
+          for (let column = x + 9; column < x + width - 8; column += 22) {
+            drawWindow(column, floor, 9, 14, building % 4 ? stage.accent : '#fde68a');
+          }
+        }
+        if (stage.theme === 'city' && building % 6 === 2) {
+          ctx.globalAlpha = 0.75;
+          ctx.fillStyle = stage.accent;
+          ctx.fillRect(x + width * 0.2, baseline - height - 52, width * 0.6, 32);
+          ctx.fillStyle = stage.sky[0];
+          ctx.fillRect(x + width * 0.2 + 5, baseline - height - 47, width * 0.6 - 10, 22);
+          ctx.fillStyle = stage.accent;
+          ctx.font = 'bold 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(['NIGHT', 'BEAT', 'OPEN', 'SKY'][building % 4],
+            x + width / 2, baseline - height - 31);
+        }
+      }
+    }
+  } else if (['ocean', 'aurora'].includes(stage.theme)) {
+    for (let ridge = 0; ridge < 7; ridge++) {
+      const y = 520 + ridge * 72;
+      ctx.globalAlpha = 0.12 + ridge * 0.025;
+      ctx.strokeStyle = ridge % 2 ? stage.accent : '#fff';
+      ctx.lineWidth = 4 + ridge % 3;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x < ARENA_W; x += 100) {
+        ctx.quadraticCurveTo(x + 50, y - 25 - random() * 60, x + 100, y + (random() - 0.5) * 35);
+      }
+      ctx.stroke();
+    }
+    for (let coral = 0; coral < 24; coral++) {
+      const x = coral * 88 + random() * 45;
+      const base = 1050;
+      const height = 70 + random() * 180;
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = coral % 2 ? stage.accent : '#fb7185';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      for (let arm = 0; arm < 3; arm++) {
+        ctx.beginPath();
+        ctx.moveTo(x, base);
+        ctx.lineTo(x + (arm - 1) * (18 + random() * 25), base - height * 0.55);
+        ctx.lineTo(x + (arm - 1) * (32 + random() * 30), base - height);
+        ctx.stroke();
+      }
+    }
+    ctx.lineCap = 'butt';
+    for (let bubble = 0; bubble < 44; bubble++) {
+      const x = random() * ARENA_W;
+      const y = 160 + random() * 720;
+      const radius = 3 + random() * 13;
+      ctx.globalAlpha = 0.42;
+      ctx.strokeStyle = '#cffafe';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x - radius * 0.35, y - radius * 0.35, Math.max(1, radius * 0.16), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (['rhythm', 'pantry'].includes(stage.theme)) {
+    for (let column = 0; column < 42; column++) {
+      const x = column * 50;
+      const height = 45 + random() * 260;
+      ctx.globalAlpha = 0.25 + random() * 0.3;
+      ctx.fillStyle = column % 2 ? stage.accent : stage.sky[2];
+      ctx.fillRect(x, 790 - height, 34, height);
+      ctx.fillRect(x + 5, 800 - height, 24, 5);
+      if (stage.theme === 'pantry') {
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = column % 3 ? '#fda4af' : '#fde68a';
+        ctx.beginPath();
+        ctx.arc(x + 17, 740 - random() * 220, 12 + random() * 15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    for (let ring = 0; ring < 8; ring++) {
+      ctx.globalAlpha = 0.26;
+      ctx.strokeStyle = stage.accent;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(1000, 420, 120 + ring * 105, 38 + ring * 31, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (['crystals', 'storm'].includes(stage.theme)) {
+    for (let cluster = 0; cluster < 25; cluster++) {
+      const x = cluster * 82 - 25 + random() * 48;
+      const base = 1010 + random() * 100;
+      const height = 90 + random() * 420;
+      const width = 25 + random() * 75;
+      ctx.globalAlpha = 0.27 + random() * 0.2;
+      ctx.fillStyle = cluster % 2 ? stage.accent : stage.sky[2];
+      ctx.beginPath();
+      ctx.moveTo(x, base);
+      ctx.lineTo(x + width * 0.22, base - height * 0.65);
+      ctx.lineTo(x + width * 0.52, base - height);
+      ctx.lineTo(x + width * 0.7, base - height * 0.57);
+      ctx.lineTo(x + width, base);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + width * 0.52, base - height);
+      ctx.lineTo(x + width * 0.52, base);
+      ctx.lineTo(x + width * 0.22, base - height * 0.65);
+      ctx.stroke();
+    }
+    for (let bolt = 0; bolt < 7; bolt++) {
+      ctx.globalAlpha = 0.3;
+      ctx.strokeStyle = bolt % 2 ? '#fff' : stage.accent;
+      ctx.lineWidth = 3;
+      let x = random() * ARENA_W;
+      let y = random() * 360;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let segment = 0; segment < 6; segment++) {
+        x += (random() - 0.5) * 120;
+        y += 42 + random() * 45;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  } else if (['desert', 'cavern'].includes(stage.theme)) {
+    for (let ridge = 0; ridge < 5; ridge++) {
+      const base = 710 + ridge * 88;
+      ctx.globalAlpha = 0.18 + ridge * 0.045;
+      ctx.fillStyle = ridge % 2 ? stage.sky[2] : stage.sky[0];
+      ctx.beginPath();
+      ctx.moveTo(0, ARENA_H);
+      ctx.lineTo(0, base);
+      for (let x = 0; x < ARENA_W; x += 250) {
+        const peak = base - 70 - random() * (stage.theme === 'cavern' ? 270 : 190);
+        ctx.lineTo(x + 100, peak);
+        ctx.lineTo(x + 250, base + random() * 35);
+      }
+      ctx.lineTo(ARENA_W, ARENA_H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = stage.accent;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    for (let detail = 0; detail < 38; detail++) {
+      const x = random() * ARENA_W;
+      const y = 420 + random() * 580;
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = detail % 3 ? stage.accent : '#fff';
+      ctx.beginPath();
+      ctx.arc(x, y, 2 + random() * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    for (let structure = 0; structure < 22; structure++) {
+      const x = structure * 100 - 30 + random() * 35;
+      const base = 930 + random() * 100;
+      const width = 50 + random() * 80;
+      const height = 150 + random() * 310;
+      ctx.globalAlpha = 0.32;
+      ctx.fillStyle = structure % 2 ? stage.sky[1] : stage.sky[2];
+      ctx.fillRect(x, base - height, width, height);
+      ctx.fillRect(x - 8, base - height, width + 16, 18);
+      ctx.globalAlpha = 0.48;
+      ctx.strokeStyle = stage.accent;
+      ctx.lineWidth = 2;
+      for (let floor = base - height + 38; floor < base - 15; floor += 55) {
+        ctx.beginPath();
+        ctx.moveTo(x + 7, floor);
+        ctx.lineTo(x + width - 7, floor);
+        ctx.stroke();
+      }
+    }
+  }
+
+  ctx.globalAlpha = 0.36;
+  ctx.strokeStyle = `${stage.accent}88`;
+  ctx.lineWidth = 2;
+  for (let cloud = 0; cloud < 7; cloud++) {
+    const x = random() * ARENA_W;
+    const y = 100 + random() * 250;
+    ctx.beginPath();
+    ctx.moveTo(x - 100, y);
+    ctx.bezierCurveTo(x - 65, y - 24, x - 35, y + 16, x, y - 4);
+    ctx.bezierCurveTo(x + 44, y - 34, x + 72, y + 18, x + 105, y - 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawStage() {
   const stage = selectedStage;
   const sky = ctx.createLinearGradient(0, 0, 0, ARENA_H);
@@ -5941,10 +7196,20 @@ function drawStage() {
   ctx.fillStyle = horizon;
   ctx.fillRect(0, ARENA_H * 0.35, ARENA_W, ARENA_H * 0.5);
 
+  const atmosphere = ctx.createRadialGradient(
+    ARENA_W * 0.5, ARENA_H * 0.38, 40,
+    ARENA_W * 0.5, ARENA_H * 0.38, ARENA_W * 0.72
+  );
+  atmosphere.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+  atmosphere.addColorStop(0.55, 'rgba(125, 211, 252, 0.025)');
+  atmosphere.addColorStop(1, 'rgba(2, 6, 23, 0.32)');
+  ctx.fillStyle = atmosphere;
+  ctx.fillRect(0, 0, ARENA_W, ARENA_H);
+
   if (stage.theme === 'stars') {
     for (let star = 0; star < 95; star++) {
-      const x = (star * 197 + 73) % ARENA_W;
-      const y = (star * 83 + 29) % 610;
+      const x = (star * 197 + 73 + stage.sceneSeed * 31) % ARENA_W;
+      const y = (star * 83 + 29 + stage.sceneSeed * 17) % 610;
       const radius = 1.5 + (star % 4) * 0.65;
       ctx.globalAlpha = 0.35 + (star % 5) * 0.1;
       ctx.fillStyle = star % 6 === 0 ? stage.accent : '#fff';
@@ -5956,12 +7221,13 @@ function drawStage() {
     ctx.strokeStyle = stage.accent;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.ellipse(1000, 290, 430, 115, -0.16, 0, Math.PI * 2);
+    ctx.ellipse(1000 + (stage.sceneSeed % 5) * 55, 290 + (stage.sceneSeed % 3) * 24,
+      360 + (stage.sceneSeed % 4) * 35, 90 + (stage.sceneSeed % 3) * 15, -0.16, 0, Math.PI * 2);
     ctx.stroke();
   } else if (stage.theme === 'forest') {
     for (let tree = 0; tree < 16; tree++) {
-      const x = tree * 145 - 20;
-      const height = 220 + (tree % 4) * 35;
+      const x = tree * 145 - 20 + (stage.sceneSeed * 23 % 101) - 50;
+      const height = 200 + (tree % 4) * 35 + (stage.sceneSeed * 7 % 61);
       ctx.globalAlpha = 0.28 + (tree % 3) * 0.06;
       ctx.fillStyle = tree % 2 ? '#0b3028' : '#164e3e';
       ctx.fillRect(x - 9, ARENA_H - height, 18, height);
@@ -5981,9 +7247,9 @@ function drawStage() {
     }
   } else if (stage.theme === 'gears') {
     for (let gear = 0; gear < 9; gear++) {
-      const x = 120 + gear * 235;
-      const y = 180 + (gear % 3) * 105;
-      const radius = 55 + (gear % 3) * 15;
+      const x = 120 + gear * 235 + (stage.sceneSeed * 29 % 131) - 65;
+      const y = 180 + (gear % 3) * 105 + (stage.sceneSeed * 13 % 61);
+      const radius = 45 + (gear % 3) * 15 + (stage.sceneSeed * 11 % 31);
       ctx.globalAlpha = 0.18;
       ctx.strokeStyle = '#fcd34d';
       ctx.lineWidth = 8;
@@ -6008,10 +7274,10 @@ function drawStage() {
       ctx.ellipse(145 + furnace * 285, 710, 82, 16, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else {
+  } else if (stage.theme === 'crystals') {
     for (let crystal = 0; crystal < 15; crystal++) {
-      const x = crystal * 150 - 30;
-      const height = 140 + (crystal % 5) * 38;
+      const x = crystal * 150 - 30 + (stage.sceneSeed * 19 % 91) - 45;
+      const height = 120 + (crystal % 5) * 38 + (stage.sceneSeed * 17 % 81);
       ctx.globalAlpha = 0.18 + (crystal % 3) * 0.04;
       ctx.fillStyle = crystal % 2 ? '#a5f3fc' : '#22d3ee';
       ctx.beginPath();
@@ -6028,42 +7294,81 @@ function drawStage() {
       ctx.stroke();
     }
   }
+  drawSeriesBackdrop(stage);
   ctx.globalAlpha = 1;
 
-  const platforms = [...stage.platforms, { ...stage.ground, h: 34 }];
+  const platforms = [...stage.platforms, { ...stage.ground, h: GROUND_THICKNESS, solid: true }];
   for (const platform of platforms) {
     const top = ARENA_H - platform.y;
     const height = platform.h || 27;
     const gradient = ctx.createLinearGradient(0, top, 0, top + height);
     gradient.addColorStop(0, '#e2e8f0');
     gradient.addColorStop(0.12, stage.accent);
-    gradient.addColorStop(0.22, '#475569');
-    gradient.addColorStop(1, '#0f172a');
+    gradient.addColorStop(0.22, platform.solid ? '#334155' : '#475569');
+    gradient.addColorStop(1, platform.solid ? '#020617' : '#0f172a');
     ctx.save();
     ctx.shadowColor = stage.accent;
     ctx.shadowBlur = 20;
     ctx.fillStyle = gradient;
     ctx.beginPath();
-    ctx.roundRect(platform.x, top, platform.w, height, [8, 8, 3, 3]);
+    ctx.roundRect(platform.x, top, platform.w, height,
+      platform.shape === 'thick' ? [4, 4, 4, 4] : [8, 8, 3, 3]);
     ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = `${stage.accent}bb`;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(platform.x + 8, top + 5);
-    ctx.lineTo(platform.x + platform.w - 8, top + 5);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.globalAlpha = 0.23;
-    ctx.fillStyle = '#fff';
-    for (let panel = platform.x + 18; panel < platform.x + platform.w - 12; panel += 54) {
-      ctx.fillRect(panel, top + 14, 28, 3);
+    ctx.shadowBlur = 0;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(platform.x, top, platform.w, height,
+      platform.shape === 'thick' ? [4, 4, 4, 4] : [8, 8, 3, 3]);
+    ctx.clip();
+    const sheen = ctx.createLinearGradient(platform.x, top, platform.x + platform.w, top + height);
+    sheen.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    sheen.addColorStop(0.22, 'rgba(255, 255, 255, 0.18)');
+    sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0.025)');
+    sheen.addColorStop(0.82, 'rgba(2, 6, 23, 0.12)');
+    sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(platform.x, top, platform.w, height);
+    ctx.restore();
+    ctx.strokeStyle = `${stage.accent}dd`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(platform.x + 10, top + 3);
+    ctx.lineTo(platform.x + platform.w - 10, top + 3);
+    ctx.stroke();
+    if (platform.solid && height > 30) {
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.34)';
+      ctx.fillRect(platform.x + 4, top + height - 7, platform.w - 8, 4);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+      for (let rivet = platform.x + 18; rivet < platform.x + platform.w - 12; rivet += 72) {
+        ctx.beginPath();
+        ctx.arc(rivet, top + height * 0.58, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = '#fff';
+      for (let panel = platform.x + 18; panel < platform.x + platform.w - 12; panel += 54) {
+        ctx.fillRect(panel, top + 14, 28, 3);
+      }
     }
     ctx.restore();
   }
 }
 
 function render() {
+  updateCamera();
+  ctx.save();
+  ctx.fillStyle = '#07111f';
+  ctx.fillRect(0, 0, ARENA_W, ARENA_H);
+  ctx.translate(ARENA_W / 2, ARENA_H / 2);
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.translate(-camera.x, camera.y - ARENA_H);
+
   drawStage();
+  drawBlastZones();
 
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
@@ -6087,6 +7392,49 @@ function render() {
 
   drawProjectiles();
   for (const fighter of fighters) drawFighter(fighter);
+  drawHitboxes();
+  ctx.restore();
+}
+
+function drawBlastZones() {
+  const { left, right, bottom, top } = selectedStage.blastZones;
+  ctx.save();
+  ctx.strokeStyle = '#ff334d';
+  ctx.lineWidth = 5 / camera.zoom;
+  ctx.shadowColor = '#ff334d';
+  ctx.shadowBlur = 12 / camera.zoom;
+  ctx.setLineDash([18 / camera.zoom, 12 / camera.zoom]);
+  ctx.strokeRect(left, ARENA_H - top, right - left, top - bottom);
+  ctx.restore();
+}
+
+function updateCamera() {
+  const activeFighters = gameRunning
+    ? fighters.filter((fighter) => fighter.action !== 'eliminated')
+    : [];
+  if (activeFighters.length === 0) {
+    camera.x += (ARENA_W / 2 - camera.x) * 0.12;
+    camera.y += (ARENA_H / 2 - camera.y) * 0.12;
+    camera.zoom += (1 - camera.zoom) * 0.12;
+    return;
+  }
+
+  const bounds = activeFighters.reduce((result, fighter) => {
+    const dim = getFighterDim(fighter);
+    result.left = Math.min(result.left, fighter.x);
+    result.right = Math.max(result.right, fighter.x + dim.w);
+    result.bottom = Math.min(result.bottom, fighter.y);
+    result.top = Math.max(result.top, fighter.y + dim.h);
+    return result;
+  }, { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity });
+  const width = Math.max(220, bounds.right - bounds.left + 300);
+  const height = Math.max(220, bounds.top - bounds.bottom + 260);
+  const targetZoom = Math.max(0.78, Math.min(1.7, ARENA_W * 0.82 / width, ARENA_H * 0.82 / height));
+  const targetX = (bounds.left + bounds.right) / 2;
+  const targetY = (bounds.bottom + bounds.top) / 2;
+  camera.x += (targetX - camera.x) * 0.12;
+  camera.y += (targetY - camera.y) * 0.12;
+  camera.zoom += (targetZoom - camera.zoom) * 0.12;
 }
 
 function gameLoop() {
@@ -6102,11 +7450,13 @@ function gameLoop() {
       handleInput(p1, true);
     }
     if (online.role === null && gameMode === 'one-player') {
-      for (const key of ['j', 'l', 'i', 'k', 'o', 'p', 'jump']) keys[key] = false;
-      const cpuInput = chooseCpuInput(p2, p1, cpuFrame++);
-      constrainCpuMovement(p2, cpuInput);
-      Object.assign(keys, cpuInput);
-      handleInput(p2, false);
+      for (const fighter of fighters.slice(1)) {
+        const opponent = getCpuTarget(fighter);
+        if (!opponent) continue;
+        const cpuInput = chooseCpuInput(fighter, opponent, cpuFrame++);
+        constrainCpuMovement(fighter, cpuInput);
+        handleInput(fighter, false, cpuInput);
+      }
     } else if (online.role === null && gameMode === 'two-player') {
       handleInput(p2, false);
     }
@@ -6147,6 +7497,11 @@ window.addEventListener('keydown', (e) => {
   const key = getKeyboardKey(e);
   const alreadyPressed = keys[key];
   keys[key] = true;
+  if (gameRunning && key === 'h') {
+    if (!alreadyPressed) showHitboxes = !showHitboxes;
+    e.preventDefault();
+    return;
+  }
   if (online.role === 'guest' && gameRunning &&
       ONLINE_GUEST_KEYS.includes(key)) {
     if (!alreadyPressed) sendOnlineInput();

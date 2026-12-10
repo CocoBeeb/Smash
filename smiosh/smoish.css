@@ -584,6 +584,7 @@ canvas {
 
 .stage-select-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
 }
@@ -606,6 +607,11 @@ canvas {
 }
 
 .stage-select-actions button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+#random-character:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
@@ -698,8 +704,16 @@ canvas {
   background: #fb7185;
 }
 
-#character-search {
+#character-tools {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
   width: min(100%, 720px);
+}
+
+#character-search {
+  min-width: 0;
+  flex: 1;
   padding: 10px 14px;
   border: 1px solid #475569;
   border-radius: 8px;
@@ -710,6 +724,17 @@ canvas {
 
 #character-search::placeholder {
   color: #94a3b8;
+}
+
+#random-character {
+  padding: 8px 14px;
+  border: 1px solid #38bdf8;
+  border-radius: 8px;
+  background: #0c4a6e;
+  color: #f0f9ff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 .select-players {
@@ -729,6 +754,74 @@ canvas {
   border-radius: 9px;
   background: rgba(15, 23, 42, 0.9);
   text-align: left;
+}
+
+#cpu-roster-control {
+  grid-column: 1 / span 2;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  width: 100%;
+  padding-top: 6px;
+}
+
+#cpu-roster-control[hidden] { display: none; }
+
+#cpu-roster-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 720px;
+}
+
+.cpu-slot {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 5px 6px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #cbd5e1;
+  font-size: 0.68rem;
+}
+
+.cpu-slot.is-active {
+  border-color: #fb7185;
+  box-shadow: 0 0 0 1px #fb7185;
+}
+
+.cpu-slot-name {
+  grid-column: 1 / span 2;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  font-weight: 800;
+}
+
+.cpu-slot select {
+  max-width: 112px;
+  padding: 4px;
+  border: 1px solid #64748b;
+  border-radius: 5px;
+  background: #1e293b;
+  color: #fff;
+  font: inherit;
+}
+
+.cpu-slot-remove {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #9f1239;
+  border-radius: 50%;
+  background: #881337;
+  color: #fff;
+  font-weight: 900;
 }
 
 .p1-player {
